@@ -1,0 +1,29 @@
+# Configuración de EnerSight 
+
+rutas:
+  datos_crudos: data/raw
+  datos_limpios: data/clean
+  modelos: data/models
+  base_sqlite: data/enersight.db
+
+aleatoriedad:
+  semilla: 42
+
+muestra:
+  num_edificios: 30
+  usos: [educativo, oficinas]
+  completitud_minima: 0.90
+  edificios: []   # se rellenará al elegir la muestra
+
+particion_temporal:
+  entrenamiento_hasta: "2017-09-30"
+  prueba_desde: "2017-10-01"
+  prueba_hasta: "2017-12-31"
+
+alertas:
+  atencion:
+    sigma: 3
+    horas_consecutivas: 3
+  critica:
+    sigma: 4
+    horas_consecutivas: 6
