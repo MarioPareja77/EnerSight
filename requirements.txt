@@ -1,0 +1,16 @@
+# EnerSight · dependències (Python ≥ 3.11)
+# Responsable: Mario Pareja Nieto · versions mínimes de la Taula 14 de la memòria
+pandas>=2.0
+numpy>=1.26
+pyarrow>=15.0
+requests>=2.31
+PyYAML>=6.0
+holidays>=0.45
+scikit-learn>=1.4
+xgboost>=2.0
+prophet>=1.1
+joblib>=1.3
+matplotlib>=3.8
+plotly>=5.20
+streamlit>=1.30
+pytest>=8.0

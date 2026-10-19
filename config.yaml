@@ -1,29 +1,46 @@
-# Configuración de EnerSight 
+# =============================================================================
+# EnerSight · Fitxer de configuració únic del projecte
+# -----------------------------------------------------------------------------
+# Responsable del fitxer: Mario Pareja Nieto (coordinació i enginyeria de dades)
+# Cada bloc indica el membre de l'equip que n'és responsable.
+# No s'hi ha de posar cap secret (contrasenyes, claus d'API...).
+# =============================================================================
 
-rutas:
-  datos_crudos: data/raw
-  datos_limpios: data/clean
-  modelos: data/models
-  base_sqlite: data/enersight.db
+projecte: EnerSight
+versio: "0.1.0"          # versió inicial en desenvolupament
 
-aleatoriedad:
-  semilla: 42
+# 'demo'  -> genera dades sintètiques amb el mateix format que BDG2 (sense Internet).
+# 'bdg2'  -> descarrega i fa servir les dades reals del Building Data Genome Project 2.
+mode: demo
 
-muestra:
-  num_edificios: 30
-  usos: [educativo, oficinas]
-  completitud_minima: 0.90
-  edificios: []   # se rellenará al elegir la muestra
+llavor: 42               # llavor aleatòria fixa (RNF03, reproduïbilitat)
 
-particion_temporal:
-  entrenamiento_hasta: "2017-09-30"
-  prueba_desde: "2017-10-01"
-  prueba_hasta: "2017-12-31"
+# --- Rutes (Mario) -----------------------------------------------------------
+rutes:
+  dades_brutes: data/raw
+  dades_processades: data/processed
+  models: data/models
+  informes: data/informes
+  sqlite: data/enersight.db
+  logs: logs
 
-alertas:
-  atencion:
-    sigma: 3
-    horas_consecutivas: 3
-  critica:
-    sigma: 4
-    horas_consecutivas: 6
+# --- M1 · Ingesta i neteja (Mario) -------------------------------------------
+bdg2:
+  url_electricitat: https://media.githubusercontent.com/media/buds-lab/building-data-genome-project-2/master/data/meters/cleaned/electricity_cleaned.csv
+  url_metadades: https://media.githubusercontent.com/media/buds-lab/building-data-genome-project-2/master/data/metadata/metadata.csv
+  url_meteo: https://media.githubusercontent.com/media/buds-lab/building-data-genome-project-2/master/data/weather/weather.csv
+  mostra:
+    usos_principals: [Education, Office]
+    max_edificis: 30
+    completitud_minima: 0.90       # ≥ 90 % de registres vàlids (capítol 4 de la memòria)
+    max_edificis_per_lloc: 4       # per no dependre d'un únic clima
+
+demo:
+  edificis_per_lloc: 2
+  llocs: [Panther, Fox, Rat]
+
+neteja:
+  zeros_consecutius_max: 24        # zeros sostinguts ≥ 24 h -> buit
+  z_robust_max: 6.0                # valors extrems (z robust amb mediana i MAD)
+  interpolacio_max_hores: 3        # buits curts que s'interpolen
+

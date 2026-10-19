@@ -1,6 +1,26 @@
-data/
+# Dades: no es versionen (es regeneren amb el pipeline a partir de fonts públiques)
+data/*
+!data/.gitkeep
+logs/
+
+# Python
 __pycache__/
-*.pyc
+*.py[cod]
 .venv/
-.env
+venv/
+.pytest_cache/
+.coverage
+htmlcov/
+*.egg-info/
+
+# Jupyter
 .ipynb_checkpoints/
+
+# Editors i sistema
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Secrets (mai al repositori)
+.env
