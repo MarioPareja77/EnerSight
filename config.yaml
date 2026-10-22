@@ -44,3 +44,8 @@ neteja:
   z_robust_max: 6.0                # valors extrems (z robust amb mediana i MAD)
   interpolacio_max_hores: 3        # buits curts que s'interpolen
 
+
+# --- M6 · Tauler de control (Ainoa) ------------------------------------------
+tauler:
+  titol: "EnerSight · Tauler de control"
+
