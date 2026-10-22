@@ -48,4 +48,12 @@ neteja:
 # --- M6 · Tauler de control (Ainoa) ------------------------------------------
 tauler:
   titol: "EnerSight · Tauler de control"
+  
+# --- M3 · Meteorologia (Arnau) ----------------------------------------------
+meteo:
+  font: nasa_power
+  url_api: https://power.larc.nasa.gov/api/temporal/hourly/point
+  parametres: [T2M, RH2M, ALLSKY_SFC_SW_DWN, PRECTOTCORR]
+  comunitat: RE
+  timeout_s: 60
 
