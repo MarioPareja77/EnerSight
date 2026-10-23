@@ -2,7 +2,9 @@
 
 Objectiu: revisar i validar el client horari NASA POWER abans d'integrar-lo.
 El mòdul parteix del prototip del grup generat amb assistència d'IA.
-Encara no inclou la font alternativa BDG2 ni la unió amb els consums.
+Aquesta guia correspon a la primera integració, centrada en NASA POWER.
+La font alternativa BDG2 es descriu a `guia_meteo_bdg2.md`.
+La unió amb els consums continua pendent de validació.
 
 ## 1. Comprovar la branca
 
