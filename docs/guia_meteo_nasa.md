@@ -46,12 +46,13 @@ Font: https://power.larc.nasa.gov/docs/services/api/temporal/hourly/
 ## 4. Executar les proves sense Internet
 
 ```powershell
-$env:PYTHONPATH = 'src'
-.\.venv\Scripts\python.exe -m pytest tests/test_meteo_nasa.py -q
+.\.venv\Scripts\python.exe -m pytest -q
 ```
 
-Les cinc proves cobreixen el parseig, els valors absents, la reutilització
-de la memòria cau, els canvis de consulta i els errors HTTP o de format.
+La bateria meteorològica conté 13 casos. Cobreix el parseig, els valors
+absents, la cache, els errors HTTP o de format i la font alternativa BDG2.
+Les comprovacions de parseig i humitat són a `tests/test_variables.py`.
+`pytest.ini` configura la ruta `src` automàticament per a les proves.
 Les peticions d'aquestes proves són simulades; no validen la disponibilitat
 del servei extern.
 

@@ -6,38 +6,7 @@ import pandas as pd
 import pytest
 import requests
 
-from enersight.variables.meteo import (
-    COLUMNES, descarregar_nasa_power, parsejar_resposta_nasa,
-)
-
-
-@pytest.fixture
-def resposta_nasa():
-    return {"properties": {"parameter": {
-        "T2M": {"2016010101": -999.0, "2016010100": 12.5},
-        "RH2M": {"2016010101": 82.0, "2016010100": 80.0},
-        "ALLSKY_SFC_SW_DWN": {"2016010101": 0.0, "2016010100": 0.0},
-        "PRECTOTCORR": {"2016010101": 0.0, "2016010100": 0.1},
-    }}}
-
-
-@pytest.fixture
-def configuracio():
-    return {
-        "url_api": "https://power.larc.nasa.gov/api/temporal/hourly/point",
-        "parametres": ["T2M", "RH2M", "ALLSKY_SFC_SW_DWN", "PRECTOTCORR"],
-        "comunitat": "RE", "timeout_s": 60,
-    }
-
-
-def test_parseig_dates_buits_i_columnes(resposta_nasa):
-    df = parsejar_resposta_nasa(resposta_nasa, "prova")
-    assert list(df.columns) == COLUMNES
-    assert df["timestamp"].tolist() == list(pd.date_range("2016-01-01", periods=2, freq="h"))
-    assert df["temperatura"].iloc[0] == 12.5
-    assert pd.isna(df["temperatura"].iloc[1])
-    assert df["site_id"].eq("prova").all()
-    assert df["font"].eq("nasa_power").all()
+from enersight.variables.meteo import descarregar_nasa_power
 
 
 def test_segona_consulta_no_fa_peticio(resposta_nasa, configuracio, tmp_path):

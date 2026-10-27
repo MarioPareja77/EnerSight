@@ -25,12 +25,13 @@ en BDG2, humitat i radiació són estimacions, no mesures directes.
 Des de l'arrel del repositori, a PowerShell:
 
 ```powershell
-$env:PYTHONPATH = 'src'
-.\.venv\Scripts\python.exe -m pytest tests/test_meteo_nasa.py tests/test_meteo_bdg2.py -q
+.\.venv\Scripts\python.exe -m pytest -q
 ```
 
-Resultat verificat en aquesta integració: **13 passed** (5 casos NASA i
-8 casos BDG2). No requereix instal·lar més dependències ni arrencar Docker.
+Resultat verificat: **13 passed**. Des de la reorganització del 27/10,
+hi ha 4 casos a `test_meteo_nasa.py`, 7 a `test_meteo_bdg2.py` i 2 a
+`test_variables.py`; els mateixos casos s'han conservat sense duplicar-los.
+No requereix instal·lar més dependències ni arrencar Docker.
 Les proves de fallada de NASA són simulades i no depenen d'Internet.
 
 Comprovació ràpida de la humitat:
