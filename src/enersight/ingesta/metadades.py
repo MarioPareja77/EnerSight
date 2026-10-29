@@ -60,3 +60,11 @@ def normalitzar_metadades(meta: pd.DataFrame, mapa: pd.DataFrame) -> pd.DataFram
     return buildings.sort_values("building_id").reset_index(drop=True)
 
 
+def aplicar_mapa(lectures: pd.DataFrame, mapa: pd.DataFrame) -> pd.DataFrame:
+    """Substitueix els identificadors originals de les lectures pels codificats."""
+    dic = dict(zip(mapa["id_original"], mapa["building_id"]))
+    out = lectures.copy()
+    out["building_id"] = out["building_id"].map(dic)
+    if out["building_id"].isna().any():
+        raise ValueError("Hi ha lectures d'edificis que no són a la taula de correspondència")
+    return out
