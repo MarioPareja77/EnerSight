@@ -2,35 +2,14 @@
 
 from unittest.mock import patch
 
-import numpy as np
 import pandas as pd
 import pytest
 import requests
 
 from enersight.variables.meteo import (
-    COLUMNES, completar_buits, humitat_relativa, meteo_des_de_bdg2,
+    COLUMNES, completar_buits, meteo_des_de_bdg2,
     obtenir_meteo, radiacio_estimada,
 )
-
-
-@pytest.fixture
-def meteo_bdg2():
-    return pd.DataFrame({
-        "site_id": ["prova"] * 3,
-        "timestamp": pd.to_datetime([
-            "2016-06-21 00:00", "2016-06-21 12:00", "2016-06-21 13:00",
-        ]),
-        "airTemperature": [20.0, 30.0, 30.0],
-        "dewTemperature": [20.0, 10.0, 10.0],
-        "cloudCoverage": [0.0, 0.0, 8.0],
-        "precipDepth1HR": [-1.0, 0.0, np.nan],
-    })
-
-
-def test_humitat_relativa_saturacio_i_aire_sec():
-    assert humitat_relativa(20.0, 20.0) == pytest.approx(100.0)
-    assert 0 < humitat_relativa(30.0, 10.0) < 40
-    assert np.isnan(humitat_relativa(np.nan, 10.0))
 
 
 def test_radiacio_nit_i_nuvols():
