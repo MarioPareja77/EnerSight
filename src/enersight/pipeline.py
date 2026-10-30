@@ -1,0 +1,81 @@
+"""
+EnerSight · Orquestrador del pipeline
+=====================================
+Responsable: Mario Pareja Nieto (tasca 3.1.2 · primera versió de l'orquestrador)
+
+Primera versió: només l'etapa d'ingesta (descàrrega de BDG2, selecció de la
+mostra, metadades i pseudonimització). La neteja, el mode demo i la resta
+d'etapes s'hi afegiran quan els mòduls corresponents estiguin disponibles.
+
+    python -m enersight.pipeline --etapa ingesta --mode bdg2
+"""
+
+from __future__ import annotations
+
+import argparse
+import logging
+import os
+import sys
+
+from .comu.config import carregar_config
+from .comu.emmagatzematge import desar_sql, escriure_taula
+from .comu.registre import ResumExecucio, configurar_registre
+
+log = logging.getLogger("enersight.pipeline")
+ETAPES = ["ingesta"]
+
+
+# ----------------------------------------------------------------------------
+# Etapa 1 · Ingesta (Mario)
+# ----------------------------------------------------------------------------
+def etapa_ingesta(cfg, info: dict) -> None:
+    from .ingesta.bdg2 import carregar_mostra_bdg2, descarregar_bdg2
+    from .ingesta.metadades import aplicar_mapa, normalitzar_metadades, pseudonimitzar
+
+    proc = cfg.ruta("dades_processades")
+    rutes = descarregar_bdg2(cfg["bdg2"], cfg.ruta("dades_brutes"))
+    lectures, meta, meteo_bdg2 = carregar_mostra_bdg2(rutes, cfg["bdg2"]["mostra"])
+
+    mapa = pseudonimitzar(meta["building_id"].tolist())
+    buildings = normalitzar_metadades(meta, mapa)
+    lectures = aplicar_mapa(lectures, mapa)
+
+    desar_sql(mapa, "map_ids", cfg.ruta("sqlite"))
+    desar_sql(buildings, "buildings", cfg.ruta("sqlite"))
+    escriure_taula(lectures, proc / "readings.parquet")
+    escriure_taula(meteo_bdg2, proc / "weather_bdg2.parquet")
+    info.update(edificis=len(buildings), files=len(lectures))
+
+
+FUNCIONS = {"ingesta": etapa_ingesta}
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="Pipeline d'EnerSight")
+    parser.add_argument("--etapa", choices=[*ETAPES, "tot"], default="tot")
+    parser.add_argument("--mode", choices=["bdg2"], help="sobreescriu el mode de config.yaml")
+    parser.add_argument("--config", help="ruta alternativa a config.yaml")
+    args = parser.parse_args(argv)
+    if args.mode:
+        os.environ["ENERSIGHT_MODE"] = args.mode
+
+    cfg = carregar_config(args.config)
+    fitxer_log = configurar_registre(cfg.ruta("logs"))
+    log.info("EnerSight %s · mode=%s · log=%s", cfg.get("versio"), cfg.mode, fitxer_log.name)
+
+    resum = ResumExecucio()
+    try:
+        for nom in (ETAPES if args.etapa == "tot" else [args.etapa]):
+            with resum.etapa(nom) as info:
+                FUNCIONS[nom](cfg, info)
+    except Exception:
+        log.exception("El pipeline s'ha aturat amb errors")
+        return 1
+    finally:
+        resum.desar(cfg.ruta("logs") / "darrera_execucio.json")
+    log.info("Pipeline completat correctament")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
