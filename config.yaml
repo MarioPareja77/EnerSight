@@ -52,3 +52,7 @@ meteo:
   comunitat: RE
   timeout_s: 60
 
+# --- M3 · Calendari (Arnau) -------------------------------------------------
+calendari:
+  pais_per_defecte: US  # només si el país del lloc no està disponible
+
