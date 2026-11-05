@@ -3,9 +3,9 @@ EnerSight · Orquestrador del pipeline
 =====================================
 Responsable: Mario Pareja Nieto (tasca 3.1.2 · primera versió de l'orquestrador)
 
-Primera versió: només l'etapa d'ingesta (descàrrega de BDG2 o generació de
-dades sintètiques, selecció de la mostra, metadades i pseudonimització). La
-neteja i la resta d'etapes s'hi afegiran quan els mòduls corresponents
+Versió actual: només l'etapa d'ingesta i neteja (descàrrega de BDG2 o generació
+de dades sintètiques, selecció de la mostra, metadades, pseudonimització i regles
+de neteja R1-R5). La resta d'etapes s'hi afegiran quan els mòduls corresponents
 estiguin disponibles.
 
     python -m enersight.pipeline --etapa ingesta --mode bdg2
@@ -28,12 +28,13 @@ ETAPES = ["ingesta"]
 
 
 # ----------------------------------------------------------------------------
-# Etapa 1 · Ingesta (Mario)
+# Etapa 1 · Ingesta i neteja (Mario)
 # ----------------------------------------------------------------------------
 def etapa_ingesta(cfg, info: dict) -> None:
     from .ingesta.bdg2 import ample_a_llarg, carregar_mostra_bdg2, descarregar_bdg2
     from .ingesta.demo import generar_demo
     from .ingesta.metadades import aplicar_mapa, normalitzar_metadades, pseudonimitzar
+    from .ingesta.neteja import netejar_lectures
 
     proc = cfg.ruta("dades_processades")
     if cfg.mode == "demo":
@@ -47,12 +48,16 @@ def etapa_ingesta(cfg, info: dict) -> None:
     mapa = pseudonimitzar(meta["building_id"].tolist())
     buildings = normalitzar_metadades(meta, mapa)
     lectures = aplicar_mapa(lectures, mapa)
+    netes, informe = netejar_lectures(lectures, cfg["neteja"])
+    buildings["completitud"] = buildings["building_id"].map(informe.set_index("building_id")["completitud_final"])
 
     desar_sql(mapa, "map_ids", cfg.ruta("sqlite"))
     desar_sql(buildings, "buildings", cfg.ruta("sqlite"))
-    escriure_taula(lectures, proc / "readings.parquet")
+    escriure_taula(netes, proc / "readings.parquet")
     escriure_taula(meteo_bdg2, proc / "weather_bdg2.parquet")
-    info.update(edificis=len(buildings), files=len(lectures))
+    informe.to_csv(cfg.ruta("informes") / "informe_neteja.csv", index=False)
+    info.update(edificis=len(buildings), files=len(netes),
+                pct_valids=round(100 * (netes["qualitat"] != "descartat").mean(), 2))
 
 
 FUNCIONS = {"ingesta": etapa_ingesta}
