@@ -61,3 +61,17 @@ meteo:
 calendari:
   pais_per_defecte: US  # només si el país del lloc no està disponible
 
+# --- M4 · Modelatge (Ian) ----------------------------------------------------
+models:
+  inici_prova: "2017-10-01"        # prova: octubre–desembre 2017
+  setmanes_validacio: 8            # últimes setmanes de l'entrenament per estimar sigma
+  candidats: [baseline, ridge, random_forest, xgboost, prophet]
+  random_forest:
+    n_estimators: 200
+    max_depth_opcions: [12, 20]
+  xgboost:
+    n_estimators: 400
+    learning_rate: 0.05
+    max_depth: 6
+  plecs_origen_mobil: 3            # validació d'origen mòbil per triar hiperparàmetres
+  n_jobs: -1
