@@ -48,7 +48,14 @@ neteja:
 # --- M6 · Tauler de control (Ainoa) ------------------------------------------
 tauler:
   titol: "EnerSight · Tauler de control"
-  
+
+# --- M5 · Detecció d'alertes (Ainoa) -----------------------------------------
+alertes:
+  k_atencio: 3.0          # llindar d'atenció: |residu| > k·σ
+  durada_atencio: 3       # hores consecutives mínimes per a una alerta d'atenció
+  k_critica: 4.0          # llindar crític
+  durada_critica: 6       # hores consecutives mínimes per a una alerta crítica
+
 # --- M3 · Meteorologia (Arnau) ----------------------------------------------
 meteo:
   font: nasa_power
