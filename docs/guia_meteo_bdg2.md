@@ -77,11 +77,14 @@ d'aquest exemple són sintètiques i no s'han de presentar com a mesures reals.
 - La radiació conserva l'aproximació simplificada del prototip, pendent de
   calibratge. Suposa hora solar; no corregeix longitud ni horari d'estiu.
 - Si falta la nuvolositat, s'assumeix 4/8 i s'emet un avís.
-- Cal disposar de la latitud del lloc per calcular la radiació. La gestió
-  específica dels llocs sense coordenades queda pendent.
+- Des de la tasca 3.2.4, si manca la latitud s'estima la radiació amb 40 graus,
+  s'emet un avís i es marca `font=bdg2_latitud_estimada`. Sense coordenades
+  vàlides no es consulta NASA.
 - Si no existeixen dades BDG2 per al lloc, s'emet un error explícit.
-- No s'afegeix encara `eliminar_valors_impossibles` ni s'assumeix precipitació
-  zero quan no hi ha mesures. Es mantenen els NaN.
+- La tasca 3.2.4 afegeix `eliminar_valors_impossibles` abans d'interpolar.
+  Només si tota la precipitació d'un lloc és absent s'assumeix 0 mm, amb
+  avís i marca `precipitacio_assumida` a `font`. Els buits parcials llargs
+  es mantenen com a NaN.
 - `obtenir_meteo` rep weather.csv ja carregat: no substitueix el mòdul
   d'ingesta de Mario. La integració completa amb consum encara no s'ha validat.
 
