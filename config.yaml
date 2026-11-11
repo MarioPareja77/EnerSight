@@ -82,3 +82,4 @@ models:
     max_depth: 6
   plecs_origen_mobil: 3            # validació d'origen mòbil per triar hiperparàmetres
   n_jobs: -1
+  
