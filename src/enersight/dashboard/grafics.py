@@ -65,15 +65,12 @@ def grafic_residu(serie: pd.DataFrame, k_atencio: float, k_critica: float) -> go
     return fig
 
 
-# =============================================================================
-# SEGÜENT PAS (13/11 · tasca 3.4.1): gràfic de mètriques dels models.
-# De moment està comentat: es descomentarà quan toqui, segons el calendari.
-# =============================================================================
-# def grafic_metriques_models(metriques_edifici: pd.DataFrame) -> go.Figure:
-#     # Es queden només les mètriques del conjunt de prova, ordenades de millor a pitjor.
-#     m = metriques_edifici[metriques_edifici["conjunt"] == "prova"].sort_values("cv_rmse")
-#     fig = go.Figure(go.Bar(x=m["model"], y=m["cv_rmse"], marker_color=COLOR_PRED, text=m["cv_rmse"].round(1)))
-#     # Línia vermella al 30 %: límit del criteri ASHRAE Guideline 14.
-#     fig.add_hline(y=30, line_dash="dash", line_color="red", annotation_text="Límit ASHRAE 30 %")
-#     fig.update_layout(yaxis_title="CV(RMSE) %", height=320, margin=dict(l=10, r=10, t=20, b=10))
-#     return fig
+def grafic_metriques_models(metriques_edifici: pd.DataFrame) -> go.Figure:
+    """Barres de CV(RMSE) per model d'un edifici, de millor a pitjor."""
+    # Ens quedem només amb les mètriques del conjunt de prova, ordenades de millor a pitjor.
+    m = metriques_edifici[metriques_edifici["conjunt"] == "prova"].sort_values("cv_rmse")
+    fig = go.Figure(go.Bar(x=m["model"], y=m["cv_rmse"], marker_color=COLOR_PRED, text=m["cv_rmse"].round(1)))
+    # Línia vermella al 30 %: límit del criteri ASHRAE Guideline 14.
+    fig.add_hline(y=30, line_dash="dash", line_color="red", annotation_text="Límit ASHRAE 30 %")
+    fig.update_layout(yaxis_title="CV(RMSE) %", height=320, margin=dict(l=10, r=10, t=20, b=10))
+    return fig

@@ -13,46 +13,112 @@ Estructura (disseny de la tasca 2.3):
     Pestanya 2    : taula d'alertes de tots els edificis + exportació CSV (RF12)
     Pestanya 3    : comparació de models i compliment ASHRAE G14 (RF06)
     Pestanya 4    : qualitat de dades (informe de neteja i validació)
+
+Les alertes es recalculen en viu amb els llindars triats a la barra lateral,
+fent servir la mateixa funció que el pipeline (alertes/deteccio.py).
 """
 
-# Permet fer servir anotacions de tipus modernes. Ara mateix no se'n fa servir cap,
-# però és una pràctica habitual al començament dels mòduls.
 from __future__ import annotations
 
 import sys
 from pathlib import Path
 
+import pandas as pd
 import streamlit as st
 
-# Afegeix la carpeta `src` als llocs on Python busca paquets. Així `streamlit run`
-# troba el paquet `enersight` sense haver-lo d'instal·lar.
-# (__file__ és aquest fitxer; parents[2] puja de dashboard -> enersight -> src.)
+# Permet executar `streamlit run` sense instal·lar el paquet.
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
-# Funció que llegeix el fitxer config.yaml. L'import va després del
-# sys.path.insert, per això `noqa: E402` (diu a l'editor que no ho marqui com a error).
+from enersight.alertes.deteccio import afegir_z, detectar_alertes  # noqa: E402
 from enersight.comu.config import carregar_config  # noqa: E402
+from enersight.dashboard import dades as D  # noqa: E402
+from enersight.dashboard import grafics as G  # noqa: E402
 
-# Carrega la configuració del projecte (config.yaml) en un objecte.
 cfg = carregar_config()
-
-# Ajusta la pàgina: títol de la pestanya del navegador, icona i disseny a tota l'amplada.
-# Ha de ser la primera ordre de Streamlit del programa.
 st.set_page_config(page_title="EnerSight", page_icon="⚡", layout="wide")
-
-# Títol gran de la pàgina, llegit del bloc `tauler` de config.yaml.
 st.title(cfg["tauler"]["titol"])
 
-# ---------------------------------------------------------------- barra lateral
-# `with st.sidebar:` posa tot el que hi ha a dins a la barra lateral esquerra.
-with st.sidebar:
-    st.header("Filtres")                     # capçalera de la secció de filtres
-    st.header("Sensibilitat de les alertes")  # capçalera dels controls d'alertes (RF11)
-    # Encara no hi ha controls: s'hi afegiran més endavant.
 
-# Crea quatre pestanyes. Cada variable (tab1..tab4) servirà més endavant per
-# omplir-la amb `with tab1:` i posar-hi gràfics i taules. Ara mateix només es crea la pestanya, sense contingut.
+@st.cache_data(show_spinner="Carregant dades del pipeline…")
+def _carregar():
+    return D.carregar_dades(cfg)
+
+
+if not D.dades_disponibles(cfg):
+    st.warning("Encara no hi ha resultats. Executeu primer el pipeline: `python -m enersight.pipeline`")
+    st.stop()
+
+dades = _carregar()
+defecte = cfg["alertes"]
+
+# ---------------------------------------------------------------- barra lateral
+with st.sidebar:
+    st.header("Filtres")
+    etiquetes = {D.etiqueta_edifici(f): f["building_id"] for _, f in dades.buildings.iterrows()}
+    edifici = etiquetes[st.selectbox("Edifici", list(etiquetes))]
+
+    models = sorted(dades.prediccions["model"].unique())
+    model = st.selectbox("Model", models, index=models.index(dades.model_seleccionat),
+                         help=f"Model seleccionat automàticament: {dades.model_seleccionat}")
+
+    prova = dades.prediccions[dades.prediccions["conjunt"] == "prova"]["timestamp"]
+    rang = st.date_input("Període", (prova.min().date(), prova.max().date()),
+                         min_value=prova.min().date(), max_value=prova.max().date())
+    inici, fi = (rang if isinstance(rang, (tuple, list)) and len(rang) == 2 else (prova.min(), prova.max()))
+
+    st.header("Sensibilitat de les alertes")
+    k_at = st.slider("Llindar d'atenció (σ)", 1.5, 6.0, float(defecte["k_atencio"]), 0.5)
+    d_at = st.slider("Durada mínima d'atenció (h)", 1, 12, int(defecte["durada_atencio"]))
+    k_cr = st.slider("Llindar crític (σ)", 2.0, 8.0, float(defecte["k_critica"]), 0.5)
+    d_cr = st.slider("Durada mínima crítica (h)", 1, 24, int(defecte["durada_critica"]))
+    if k_cr < k_at:
+        st.error("El llindar crític ha de ser més gran que el d'atenció.")
+
+# Alertes recalculades amb els llindars actuals (tots els edificis, model triat).
+pred_model = dades.prediccions[(dades.prediccions["model"] == model) & (dades.prediccions["conjunt"] == "prova")]
+sigma = dades.sigma
+alertes_totes = detectar_alertes(pred_model, sigma, k_at, d_at, k_cr, d_cr)
+alertes_edifici = D.alertes_en_periode(alertes_totes[alertes_totes["building_id"] == edifici], inici, fi)
+
+serie = afegir_z(D.filtrar_prediccions(dades.prediccions, edifici, model, inici, fi), sigma)
+kpi = D.indicadors(serie, alertes_edifici)
+
 tab1, tab2, tab3, tab4 = st.tabs(["📈 Consum i predicció", "🚨 Alertes", "🧠 Models", "🧹 Qualitat de dades"])
 
-# Text petit a sota de la barra lateral amb la versió, llegida del config.yaml.
+with tab1:
+    c1, c2, c3, c4 = st.columns(4)
+    c1.metric("Consum real", f"{kpi['consum_real_kwh']:,.0f} kWh")
+    c2.metric("Consum previst", f"{kpi['consum_predit_kwh']:,.0f} kWh")
+    c3.metric("Desviació", f"{kpi['desviacio_pct']:+.1f} %")
+    c4.metric("Alertes (crítiques)", f"{kpi['alertes_atencio'] + kpi['alertes_critiques']} ({kpi['alertes_critiques']})")
+    st.plotly_chart(G.grafic_real_vs_prediccio(serie, alertes_edifici, f"{edifici} · model {model}"), width="stretch")
+    st.caption("Franges taronja = alerta d'atenció · franges vermelles = alerta crítica")
+    st.plotly_chart(G.grafic_residu(serie, k_at, k_cr), width="stretch")
+    if not alertes_edifici.empty:
+        st.subheader("Alertes d'aquest edifici en el període")
+        st.dataframe(D.taula_alertes_presentacio(alertes_edifici, dades.buildings), hide_index=True, width="stretch")
+
+with tab2:
+    gravetats = st.multiselect("Gravetat", ["atencio", "critica"], default=["atencio", "critica"])
+    filtrades = alertes_totes[alertes_totes["gravetat"].isin(gravetats)]
+    st.write(f"**{len(filtrades)}** alertes al període de prova amb els llindars actuals.")
+    st.dataframe(D.taula_alertes_presentacio(filtrades, dades.buildings), hide_index=True, width="stretch")
+    st.download_button("⬇️ Exportar alertes (CSV)", filtrades.to_csv(index=False).encode("utf-8"),
+                       "enersight_alertes.csv", "text/csv")
+
+with tab3:
+    st.subheader("Resum del conjunt de prova (oct–des 2017)")
+    st.dataframe(dades.resum_prova, hide_index=True, width="stretch")
+    st.caption("Criteri ASHRAE Guideline 14 (dades horàries): CV(RMSE) ≤ 30 % i |NMBE| ≤ 10 %. Objectiu RNF01: ≥ 70 % d'edificis.")
+    st.subheader(f"Comparació de models · {edifici}")
+    st.plotly_chart(G.grafic_metriques_models(dades.metriques[dades.metriques["building_id"] == edifici]), width="stretch")
+    st.download_button("⬇️ Exportar mètriques (CSV)", dades.metriques.to_csv(index=False).encode("utf-8"),
+                       "enersight_metriques.csv", "text/csv")
+
+with tab4:
+    st.subheader("Informe de neteja (M1)")
+    st.dataframe(dades.informe_neteja, hide_index=True, width="stretch")
+    st.subheader("Validació de variables (M3)")
+    st.markdown(dades.validacio_md)
+
 st.sidebar.caption(f"EnerSight v{cfg.get('versio')} · DataMakers · IOC")
