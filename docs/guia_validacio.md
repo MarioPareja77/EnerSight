@@ -2,7 +2,8 @@
 
 Tasca 3.2.4 prevista per al 10/11/2026, preparada l'11/11/2026. Adaptació
 del prototip del grup, compatible amb les variables base disponibles avui.
-No s'importen ni es validen encara les variables de nivell recent del 17/11.
+L'actualització preparada el 15/11 per al 17/11 afegeix la validació del nivell
+recent; els detalls i el període inicial són a `guia_nivell_recent.md`.
 
 ## Correccions meteorològiques
 

@@ -1,5 +1,9 @@
 # Taula de variables base (06/11/2026)
 
+Actualització preparada el 15/11 per a la tasca del 17/11: la taula incorpora
+també les dues variables històriques descrites a `guia_nivell_recent.md`.
+El text següent descriu la versió base del 06/11.
+
 Tasca 3.2.3. `src/enersight/variables/features.py` uneix lectures, metadades
 normalitzades, meteorologia i calendari. És una adaptació del prototip del
 grup amb comprovacions de cardinalitat i de correspondència temporal.

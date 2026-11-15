@@ -28,7 +28,9 @@ def estats(df):
 def test_validacio_correcta_i_informe(features_valides, tmp_path):
     original = features_valides.copy(deep=True)
     resultats = validar_features(features_valides)
-    assert all(r["estat"] == "OK" for r in resultats)
+    assert all(r["estat"] == "OK" or (
+        r["comprovacio"] == "Buits a les variables de nivell recent" and r["estat"] == "AVIS"
+    ) for r in resultats)  # mostra de 48 h: historial encara insuficient
     assert desar_informe(resultats, tmp_path)
     assert json.loads((tmp_path / "validacio_variables.json").read_text(encoding="utf-8")) == resultats
     assert "| Comprovació | Estat |" in (tmp_path / "validacio_variables.md").read_text(encoding="utf-8")
@@ -98,3 +100,27 @@ def test_neteja_abans_interpolar(features_valides):
     meteo.loc[1, "temperatura"] = 500.
     resultat = completar_buits(meteo)
     assert resultat["temperatura"].tolist() == [20., 20., 20.]
+
+
+def test_validacio_nivell_recent_no_amaga_buits_posteriors(features_valides):
+    dates = pd.date_range("2016-01-01", periods=24 * 40, freq="h")
+    llarg = pd.concat([features_valides.iloc[:1]] * len(dates), ignore_index=True)
+    llarg["timestamp"] = dates
+    assert estats(llarg)["Buits a les variables de nivell recent"] == "ERROR"
+
+
+def test_validacio_rebutja_historic_invalid_en_periode_inicial(features_valides):
+    features_valides.loc[0, "consum_hora_setmana_4s"] = np.inf
+    assert estats(features_valides)["Buits a les variables de nivell recent"] == "ERROR"
+
+
+def test_validacio_historic_no_amaga_un_edifici_sense_dades(features_valides):
+    parts = []
+    for edifici, hores in [("a", 24 * 200), ("b", 24 * 16)]:
+        part = pd.concat([features_valides.iloc[:1]] * hores, ignore_index=True)
+        part["building_id"] = edifici
+        part["timestamp"] = pd.date_range("2016-01-01", periods=hores, freq="h")
+        for columna in ["consum_hora_setmana_4s", "consum_mitja_28d"]:
+            part[columna] = 10. if edifici == "a" else np.nan
+        parts.append(part)
+    assert estats(pd.concat(parts, ignore_index=True))["Buits a les variables de nivell recent"] == "ERROR"

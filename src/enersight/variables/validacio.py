@@ -1,6 +1,6 @@
-"""Validació de variables base i informes JSON/Markdown (tasca 3.2.4, OE2).
+"""Validació de variables i informes JSON/Markdown (tasca 3.2.4, OE2).
 
-Adaptat del prototip del grup. No requereix les futures variables històriques.
+Adaptat del prototip del grup, incloent el període inicial del nivell recent.
 """
 
 from __future__ import annotations
@@ -12,7 +12,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from .features import VARIABLES_BASE
+from .features import VARIABLES_BASE, VARIABLES_HISTORIC
 from .meteo import RANGS_FISICS
 
 RANGS = {
@@ -32,7 +32,7 @@ def validar_features(df: pd.DataFrame) -> list[dict]:
     def afegir(nom, estat, detall):
         resultats.append({"comprovacio": nom, "estat": estat, "detall": detall})
 
-    requerides = {"building_id", "site_id", "timestamp", "consum_kwh", *VARIABLES_BASE}
+    requerides = {"building_id", "site_id", "timestamp", "consum_kwh", *VARIABLES_BASE, *VARIABLES_HISTORIC}
     falten = sorted(requerides - set(df.columns))
     if falten or df.empty:
         afegir("Estructura de la taula", "ERROR", f"Columnes absents: {falten}; files: {len(df)}")
@@ -63,6 +63,27 @@ def validar_features(df: pd.DataFrame) -> list[dict]:
     maxim = float(buits.max())
     estat = "OK" if maxim == 0 else ("AVIS" if maxim < 0.01 else "ERROR")
     afegir("Buits a les variables del model", estat, f"Màxim {100 * maxim:.2f} % a {pitjor}; inclou no numèrics i infinits")
+    # No es penalitzen els buits esperats abans de disposar d'historial.
+    inici = ts.groupby(df["building_id"]).transform("min")
+    estat_historic = "OK"
+    detalls = []
+    for columna, hores_inicials in zip(VARIABLES_HISTORIC, [168, 335]):
+        valors = pd.to_numeric(df[columna], errors="coerce")
+        invalids = df[columna].notna() & (valors.isna() | ~np.isfinite(valors) | valors.lt(0))
+        elegibles = ts.notna() & (ts - inici >= pd.Timedelta(hours=hores_inicials))
+        taxes = valors[elegibles].isna().groupby(df.loc[elegibles, "building_id"]).mean()
+        fraccio = float(taxes.max()) if not taxes.empty else None
+        if invalids.any() or (fraccio is not None and fraccio >= 0.10):
+            estat_columna = "ERROR"
+        elif fraccio is None or fraccio >= 0.05:
+            estat_columna = "AVIS"
+        else:
+            estat_columna = "OK"
+        if {"OK": 0, "AVIS": 1, "ERROR": 2}[estat_columna] > {"OK": 0, "AVIS": 1, "ERROR": 2}[estat_historic]:
+            estat_historic = estat_columna
+        percentatge = "sense files posteriors al període inicial" if fraccio is None else f"màxim {100 * fraccio:.2f} % absents per edifici després del període inicial"
+        detalls.append(f"{columna}: {percentatge}, {int(invalids.sum())} invàlids")
+    afegir("Buits a les variables de nivell recent", estat_historic, "; ".join(detalls))
     for columna, (minim, maxim) in RANGS.items():
         s = pd.to_numeric(df[columna], errors="coerce")
         fora = s.notna() & ~s.between(minim, maxim)
