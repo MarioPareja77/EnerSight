@@ -26,6 +26,9 @@ MAPA_NASA = {
     "PRECTOTCORR": "precipitacio",
 }
 VALOR_BUIT_NASA = -999.0
+LATITUD_PER_DEFECTE = 40.0
+# Llindars operatius del prototip; no són límits físics universals.
+RANGS_FISICS = {"temperatura": (-50, 60), "humitat": (0, 100), "radiacio": (0, 1400), "precipitacio": (0, 300)}
 log = logging.getLogger(__name__)
 
 
@@ -143,14 +146,17 @@ def meteo_des_de_bdg2(
 ) -> pd.DataFrame:
     """Normalitza weather.csv; coords relaciona cada site_id amb la latitud.
 
+    Si manca la latitud s'usa 40 graus i es marca la font com a estimada.
     La humitat i la radiació són estimades. Els -1 de precipitació es tracten
     com a traces (0 mm); els valors absents es mantenen com a NaN.
     """
     parts = []
     for site, grup in meteo_bdg2.groupby("site_id"):
         lat = coords.get(site)
-        if lat is None or not np.isfinite(lat) or not -90 <= lat <= 90:
-            raise ValueError(f"Falta una latitud vàlida per al lloc {site}")
+        latitud_estimada = lat is None or pd.isna(lat) or not np.isfinite(lat) or not -90 <= lat <= 90
+        if latitud_estimada:
+            lat = LATITUD_PER_DEFECTE
+            log.warning("Lloc %s sense latitud vàlida: radiació estimada amb %.1f graus", site, lat)
         g = grup.copy()
         g["timestamp"] = pd.to_datetime(g["timestamp"])
         g = g.sort_values("timestamp")
@@ -158,9 +164,23 @@ def meteo_des_de_bdg2(
         g["humitat"] = humitat_relativa(g["airTemperature"], g["dewTemperature"])
         g["radiacio"] = radiacio_estimada(g["timestamp"], lat, g["cloudCoverage"])
         g["precipitacio"] = g["precipDepth1HR"].replace(-1, 0)
-        g["font"] = "bdg2"
+        g["font"] = "bdg2_latitud_estimada" if latitud_estimada else "bdg2"
         parts.append(g[COLUMNES])
     return pd.concat(parts, ignore_index=True) if parts else pd.DataFrame(columns=COLUMNES)
+
+
+def eliminar_valors_impossibles(meteo: pd.DataFrame) -> pd.DataFrame:
+    """Substitueix per NaN valors no numèrics, infinits o fora del rang operatiu."""
+    resultat = meteo.copy()
+    for columna, (minim, maxim) in RANGS_FISICS.items():
+        numerica = pd.to_numeric(resultat[columna], errors="coerce")
+        invalids = resultat[columna].notna() & (
+            numerica.isna() | ~np.isfinite(numerica) | ~numerica.between(minim, maxim)
+        )
+        if invalids.any():
+            log.warning("Meteo: %d valors invàlids de %s es converteixen a NaN", int(invalids.sum()), columna)
+        resultat[columna] = numerica.mask(invalids)
+    return resultat
 
 
 def completar_buits(meteo: pd.DataFrame, max_interp: int = 6) -> pd.DataFrame:
@@ -168,9 +188,12 @@ def completar_buits(meteo: pd.DataFrame, max_interp: int = 6) -> pd.DataFrame:
 
     Els buits sencers de més de max_interp hores i els dels extrems queden
     absents. No s'arrosseguen valors de manera indefinida ni entre llocs.
+    Excepció explícita: si tota la precipitació d'un lloc és absent, s'assumeix
+    0 mm, s'emet un avís i es marca font amb 'precipitacio_assumida'.
     """
     if max_interp < 0:
         raise ValueError("max_interp no pot ser negatiu")
+    meteo = eliminar_valors_impossibles(meteo)
     parts = []
     for site, grup in meteo.groupby("site_id"):
         g = grup.copy()
@@ -191,6 +214,10 @@ def completar_buits(meteo: pd.DataFrame, max_interp: int = 6) -> pd.DataFrame:
         font_despres = g["font"].bfill()
         mateixa_font = font_abans.eq(font_despres)
         g["font"] = g["font"].fillna(font_abans.where(mateixa_font))
+        if g["precipitacio"].isna().all():
+            log.warning("Lloc %s sense precipitació disponible: s'assumeix 0 mm, no és una observació", site)
+            g["precipitacio"] = 0.0
+            g["font"] = g["font"].fillna("desconeguda").astype(str) + "|precipitacio_assumida"
         parts.append(g.rename_axis("timestamp").reset_index())
     return pd.concat(parts, ignore_index=True)[COLUMNES] if parts else pd.DataFrame(columns=COLUMNES)
 
@@ -212,7 +239,14 @@ def obtenir_meteo(
     llocs = buildings.groupby("site_id")[["lat", "lng"]].first()
     parts = []
     for site, fila in llocs.iterrows():
-        if font == "nasa_power":
+        coordenades_valides = (
+            pd.notna(fila["lat"]) and pd.notna(fila["lng"])
+            and np.isfinite(fila["lat"]) and np.isfinite(fila["lng"])
+            and -90 <= fila["lat"] <= 90 and -180 <= fila["lng"] <= 180
+        )
+        if font == "nasa_power" and not coordenades_valides:
+            log.warning("Lloc %s sense coordenades vàlides: no es consulta NASA, s'intenta BDG2", site)
+        if font == "nasa_power" and coordenades_valides:
             try:
                 dades = descarregar_nasa_power(
                     site, fila["lat"], fila["lng"], cfg_meteo, dir_cache,

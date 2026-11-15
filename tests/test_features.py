@@ -4,7 +4,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from enersight.variables.features import VARIABLES_BASE, VARIABLES_MODEL, construir_features
+from enersight.variables.features import VARIABLES_BASE, VARIABLES_HISTORIC, VARIABLES_MODEL, construir_features
 
 
 @pytest.fixture
@@ -33,8 +33,8 @@ def test_features_base_conserva_files_i_entrades(dades_features):
     assert len(df) == 6
     assert not df.duplicated(["building_id", "timestamp"]).any()
     assert set(VARIABLES_BASE) <= set(df.columns)
-    assert VARIABLES_MODEL == VARIABLES_BASE
-    assert "consum_mitja_28d" not in df and "consum_hora_setmana_4s" not in df
+    assert VARIABLES_MODEL == VARIABLES_BASE + VARIABLES_HISTORIC
+    assert set(VARIABLES_HISTORIC) <= set(df.columns)
     assert df["font"].eq("bdg2").all()
     assert df.loc[0, "festiu"] == 1
     assert df.loc[0, "hdh"] == pytest.approx(5.5)

@@ -32,9 +32,10 @@ def test_bdg2_format_i_dades_absents(meteo_bdg2):
     pd.testing.assert_frame_equal(meteo_bdg2, original)
 
 
-def test_bdg2_sense_latitud_no_inventa_coordenades(meteo_bdg2):
-    with pytest.raises(ValueError, match="latitud"):
-        meteo_des_de_bdg2(meteo_bdg2, {})
+def test_bdg2_sense_latitud_identifica_estimacio(meteo_bdg2, caplog):
+    resultat = meteo_des_de_bdg2(meteo_bdg2, {})
+    assert resultat["font"].eq("bdg2_latitud_estimada").all()
+    assert "sense latitud" in caplog.text
 
 
 def test_buits_curts_llargs_i_separacio_per_lloc():
@@ -42,7 +43,7 @@ def test_buits_curts_llargs_i_separacio_per_lloc():
         "2016-01-01 00:00", "2016-01-01 02:00", "2016-01-01 06:00",
     ])
     parts = []
-    for site, nivell in [("a", 10.0), ("b", 100.0)]:
+    for site, nivell in [("a", 10.0), ("b", 30.0)]:
         parts.append(pd.DataFrame({
             "site_id": site, "timestamp": dates,
             "temperatura": [nivell, nivell + 2, nivell + 6],
@@ -50,7 +51,7 @@ def test_buits_curts_llargs_i_separacio_per_lloc():
             "font": "bdg2",
         }))
     resultat = completar_buits(pd.concat(parts), max_interp=1)
-    for site, nivell in [("a", 10.0), ("b", 100.0)]:
+    for site, nivell in [("a", 10.0), ("b", 30.0)]:
         grup = resultat[resultat["site_id"] == site].set_index("timestamp")
         assert len(grup) == 7
         assert grup.loc["2016-01-01 01:00", "temperatura"] == pytest.approx(nivell + 1)

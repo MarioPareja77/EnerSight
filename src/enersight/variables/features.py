@@ -1,6 +1,6 @@
-"""Taula de variables base per edifici i hora (tasca 3.2.3, RF04).
+"""Taula de variables per edifici i hora (tasca 3.2.3, RF04).
 
-Adaptat del prototip del grup. Les variables de nivell recent queden pendents.
+Adaptat del prototip del grup, amb nivell recent retardat almenys una setmana.
 """
 
 from __future__ import annotations
@@ -22,7 +22,41 @@ VARIABLES_BASE = [
     "temperatura", "humitat", "radiacio", "precipitacio",
     "cdh", "hdh", "temp_mitjana_24h",
 ]
-VARIABLES_MODEL = VARIABLES_BASE.copy()
+VARIABLES_HISTORIC = ["consum_hora_setmana_4s", "consum_mitja_28d"]
+VARIABLES_MODEL = VARIABLES_BASE + VARIABLES_HISTORIC
+
+
+def calcular_nivell_recent(df: pd.DataFrame) -> pd.DataFrame:
+    """Calcula dues variables històriques per posició, sense alterar les entrades.
+
+    Mediana de t-7, t-14, t-21 i t-28 dies, amb almenys un valor vàlid.
+    Mitjana de (t-35 dies, t-7 dies], amb almenys 168 observacions vàlides.
+    Els retards i les finestres són temporals, també quan falten hores.
+    """
+    _comprovar_taula(df, ["building_id", "timestamp", "consum_kwh"], ["building_id", "timestamp"], "Nivell recent")
+    resultat = pd.DataFrame(np.nan, index=range(len(df)), columns=VARIABLES_HISTORIC)
+    treball = df[["building_id", "timestamp", "consum_kwh"]].reset_index(drop=True).copy()
+    treball["timestamp"] = pd.to_datetime(treball["timestamp"], errors="raise")
+    _comprovar_taula(treball, [], ["building_id", "timestamp"], "Nivell recent")
+    for _, grup in treball.groupby("building_id", sort=False):
+        grup = grup.sort_values("timestamp")
+        dates = pd.DatetimeIndex(grup["timestamp"])
+        valors = pd.to_numeric(grup["consum_kwh"], errors="coerce")
+        valors = valors.where(np.isfinite(valors) & valors.ge(0))
+        serie = pd.Series(valors.to_numpy(), index=dates)
+        retards = pd.DataFrame({
+            k: serie.reindex(dates - pd.Timedelta(weeks=k)).to_numpy()
+            for k in range(1, 5)
+        })
+        resultat.loc[grup.index, "consum_hora_setmana_4s"] = retards.median(axis=1).to_numpy()
+        tall = dates - pd.Timedelta(weeks=1)
+        # Incloure els instants de consulta permet calcular la mitjana encara
+        # que no hi hagi lectura exactament set dies abans.
+        ampliada = serie.reindex(serie.index.union(tall)).sort_index()
+        mitjanes = ampliada.rolling("28D", closed="right", min_periods=168).mean()
+        resultat.loc[grup.index, "consum_mitja_28d"] = mitjanes.reindex(tall).to_numpy()
+    resultat.index = df.index
+    return resultat
 
 
 def _comprovar_taula(df: pd.DataFrame, columnes: list[str], claus: list[str], nom: str) -> None:
@@ -89,5 +123,7 @@ def construir_features(
     anterior["timestamp"] += pd.Timedelta(weeks=1)
     anterior = anterior.rename(columns={"consum_kwh": "consum_setmana_anterior"})
     df = df.merge(anterior, on=["building_id", "timestamp"], how="left", validate="one_to_one")
-    log.info("Features: %d files, %d variables base", len(df), len(VARIABLES_BASE))
+    for columna, valors in calcular_nivell_recent(df).items():
+        df[columna] = valors
+    log.info("Features: %d files, %d variables de model", len(df), len(VARIABLES_MODEL))
     return df
