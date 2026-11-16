@@ -80,6 +80,7 @@ models:
     n_estimators: 400
     learning_rate: 0.05
     max_depth: 6
+  prophet_max_edificis: 10         # Prophet és lent: s'avalua en un subconjunt (canvi CC-04)
   plecs_origen_mobil: 3            # validació d'origen mòbil per triar hiperparàmetres
   n_jobs: -1
   
