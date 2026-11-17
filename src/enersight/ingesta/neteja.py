@@ -7,9 +7,17 @@ Regles de neteja (documentades a la memòria, apartat 3.8), per edifici:
 
   R1. Valors negatius                         -> buit (NaN)
   R2. Zeros sostinguts ≥ N hores seguides     -> buit (comptador aturat)
-  R3. Valors extrems (z robust > llindar)     -> buit
-  R4. Buits curts (≤ M hores)                 -> interpolació lineal
+  R3. Pics aïllats (z robust > llindar)       -> buit                      (INC-04)
+  R4. Buits curts sencers (≤ M hores)         -> interpolació lineal       (INC-07)
   R5. Buits llargs                            -> es mantenen com a NaN i es marquen
+
+INC-04: R3 només elimina pics aïllats (tirades de com a màxim `pic_max_hores`
+hores seguides). Un canvi de consum que dura més hores no és un error de lectura:
+és justament el que ha de detectar el mòdul d'alertes, i no s'ha d'esborrar.
+
+INC-07: R4 només interpola un buit si és curt SENCER. Abans, amb
+`interpolate(limit=M)`, pandas omplia les M primeres hores dels buits llargs
+i hi inventava dades; ara un buit llarg es queda tot com a NaN (R5).
 
 Cada registre rep una marca de qualitat: 'ok', 'interpolat' o 'descartat'.
 A més, es genera un informe amb el nombre de correccions de cada regla i edifici,
@@ -24,6 +32,8 @@ import numpy as np
 import pandas as pd
 
 log = logging.getLogger(__name__)
+
+PIC_MAX_HORES = 2   # INC-04: tirada màxima d'hores extremes que es considera un pic aïllat
 
 
 def _longitud_tirades(mascara: pd.Series) -> pd.Series:
@@ -41,7 +51,8 @@ def z_robust(valors: pd.Series) -> pd.Series:
     return 0.6745 * (valors - mediana) / mad
 
 
-def netejar_edifici(serie: pd.DataFrame, zeros_max: int, z_max: float, interp_max: int) -> tuple[pd.DataFrame, dict]:
+def netejar_edifici(serie: pd.DataFrame, zeros_max: int, z_max: float, interp_max: int,
+                    pic_max: int = PIC_MAX_HORES) -> tuple[pd.DataFrame, dict]:
     """Neteja la sèrie d'un sol edifici (columnes timestamp, consum_kwh)."""
     s = serie.set_index("timestamp")["consum_kwh"].astype(float)
     # Reindexem a freqüència horària completa per fer visibles els buits.
@@ -58,12 +69,17 @@ def netejar_edifici(serie: pd.DataFrame, zeros_max: int, z_max: float, interp_ma
 
     # El z robust es calcula per hora del dia: un consum alt a les 12 h no és anòmal.
     z = s.groupby(s.index.hour).transform(z_robust)
-    extrems = z.abs() > z_max
+    candidats = (z.abs() > z_max).fillna(False)
+    # INC-04: només els pics aïllats; les tirades llargues són canvis reals de consum.
+    extrems = candidats & (_longitud_tirades(candidats) <= pic_max)
     s[extrems] = np.nan
     informe["R3_extrems"] = int(extrems.sum())
+    informe["R3_tirades_conservades"] = int((candidats & ~extrems).sum())
 
+    # INC-07: només s'interpolen els buits interiors que són curts sencers.
     buits = s.isna()
-    s_interp = s.interpolate(method="linear", limit=interp_max, limit_area="inside")
+    curts = buits & (_longitud_tirades(buits) <= interp_max)
+    s_interp = s.interpolate(method="linear", limit_area="inside").where(~buits | curts)
     interpolats = buits & s_interp.notna()
     informe["R4_interpolats"] = int(interpolats.sum())
     informe["R5_buits_finals"] = int(s_interp.isna().sum())
@@ -83,6 +99,7 @@ def netejar_lectures(lectures: pd.DataFrame, cfg_neteja: dict) -> tuple[pd.DataF
             cfg_neteja["zeros_consecutius_max"],
             cfg_neteja["z_robust_max"],
             cfg_neteja["interpolacio_max_hores"],
+            cfg_neteja.get("pic_max_hores", PIC_MAX_HORES),
         )
         net.insert(0, "building_id", edifici)
         parts.append(net)

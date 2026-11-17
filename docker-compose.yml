@@ -1,0 +1,52 @@
+# =============================================================================
+# EnerSight · Orquestració local amb Docker Compose (Taula 13 de la memòria)
+# Responsable: Mario Pareja Nieto (tasca 3.5)
+#
+#   docker compose build
+#   docker compose run --rm pipeline            # executa el pipeline sota demanda
+#   docker compose up -d dashboard              # tauler a http://<IP-VM>:8501
+# =============================================================================
+services:
+  pipeline:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    image: enersight:0.9
+    container_name: enersight-pipeline
+    command: ["python", "-m", "enersight.pipeline"]
+    environment:
+      - ENERSIGHT_MODE=${ENERSIGHT_MODE:-bdg2}
+    volumes:
+      - ./data:/app/data          # volum "data" compartit (Parquet + SQLite)
+      - ./logs:/app/logs
+    profiles: ["batch"]           # no s'aixeca amb 'up': s'executa amb 'run'
+    deploy:
+      resources:
+        limits:
+          cpus: "3"
+          memory: 6g
+
+  dashboard:
+    image: enersight:0.9
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    container_name: enersight-dashboard
+    command: ["streamlit", "run", "src/enersight/dashboard/app.py",
+              "--server.port=8501", "--server.address=0.0.0.0",
+              "--server.headless=true", "--browser.gatherUsageStats=false"]
+    ports:
+      - "8501:8501"
+    volumes:
+      - ./data:/app/data:ro       # el tauler només llegeix (principi de mínim privilegi)
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8501/_stcore/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    deploy:
+      resources:
+        limits:
+          cpus: "1"
+          memory: 2g
