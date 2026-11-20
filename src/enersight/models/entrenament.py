@@ -14,7 +14,7 @@ parallel", apartat 3.2.1 de la memòria):
           -> mètriques de prova (les que es reporten).
   3. Selecció del model global: el de menor mediana de CV(RMSE) de VALIDACIÓ
      entre edificis (la prova no s'usa mai per decidir); en cas d'empat,
-     el de menor dispersió (rang interquartílic).
+     el de menor dispersió (rang interquartílic). La línia base no és candidata.
 """
 
 from __future__ import annotations
@@ -89,7 +89,10 @@ def seleccionar_model(metriques: pd.DataFrame) -> tuple[str, pd.DataFrame]:
     resum = val.groupby("model")["cv_rmse"].agg(
         mediana="median", iqr=lambda s: s.quantile(0.75) - s.quantile(0.25), edificis="count")
     # Només competeixen els models avaluats a tots els edificis (Prophet s'avalua en un subconjunt).
-    elegibles = resum[resum["edificis"] == n_edificis].sort_values(["mediana", "iqr"])
+    # La línia base és la REFERÈNCIA a superar, però no és candidata: repeteix el consum de la
+    # setmana anterior i, per tant, una anomalia genera una falsa alerta "eco" una setmana
+    # després (decisió de la reunió del 15/11/2026, canvi CC-05).
+    elegibles = resum[(resum["edificis"] == n_edificis) & (resum.index != "baseline")].sort_values(["mediana", "iqr"])
     return elegibles.index[0], resum.sort_values("mediana")
 
 
