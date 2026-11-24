@@ -34,7 +34,7 @@ from enersight.comu.config import carregar_config  # noqa: E402
 from enersight.dashboard import dades as D  # noqa: E402
 from enersight.dashboard import grafics as G  # noqa: E402
 
-cfg = carregar_config()
+cfg = carregar_config(crear_directoris=False)
 st.set_page_config(page_title="EnerSight", page_icon="⚡", layout="wide")
 st.title(cfg["tauler"]["titol"])
 
