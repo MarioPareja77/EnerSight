@@ -1,0 +1,3 @@
+# Dependències del projecte i eines de verificació automàtica.
+-r requirements.txt
+pytest-cov>=5.0
