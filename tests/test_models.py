@@ -1,6 +1,6 @@
 """
-Proves del mòdul M4 (preparació i mètriques).
-Responsable: Ian Flores Fernández · verificació dels requisits RF05–RF07 (tasca 3.3.3)
+Proves del mòdul M4 (preparació, mètriques i contracte de prediccions).
+Responsable: Ian Flores Fernández · verificació dels requisits RF05–RF07 (tasques 3.3.3 i 4.2)
 """
 
 import numpy as np
@@ -8,6 +8,7 @@ import pandas as pd
 import pytest
 
 from enersight.models.metriques import calcular_metriques, compleix_ashrae, cv_rmse, mape, nmbe
+from enersight.models.prediccio import COLUMNES_PREDICCIONS, validar_contracte
 from enersight.models.preparacio import particio_temporal, plecs_origen_mobil
 
 
@@ -48,3 +49,10 @@ def test_origen_mobil_plecs_ordenats():
     for tr, va in plecs:
         assert tr["timestamp"].max() < va["timestamp"].min()
 
+
+def test_contracte_prediccions_model_tauler():
+    """Prova d'integració 4.2: el tauler espera aquestes columnes i cap duplicat."""
+    df = pd.DataFrame({c: [0] for c in COLUMNES_PREDICCIONS})
+    validar_contracte(df)
+    with pytest.raises(ValueError):
+        validar_contracte(df.drop(columns=["residu"]))
