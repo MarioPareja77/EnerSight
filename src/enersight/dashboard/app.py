@@ -89,7 +89,7 @@ def _num(x: float, dec: int = 0) -> str:
     return f"{x:,.{dec}f}".replace(",", "X").replace(".", ",").replace("X", ".")
 
 
-tab1, tab2, tab3, tab4 = st.tabs(["📈 Consum i predicció", "🚨 Alertes", "🧠 Models", "🧹 Qualitat de dades"])
+tab1, tab2, tab3, tab4 = st.tabs(["Consum i predicció", "Alertes", "Models", "Qualitat de dades"])
 
 with tab1:
     c1, c2, c3, c4 = st.columns(4)
