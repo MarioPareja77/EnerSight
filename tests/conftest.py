@@ -7,6 +7,15 @@ No cal descarregar dades ni disposar dels futurs mòduls de dades demo.
 import numpy as np
 import pandas as pd
 import pytest
+import requests
+
+
+@pytest.fixture(autouse=True)
+def sense_peticions_http(monkeypatch):
+    """Les proves han de simular els serveis externs, no consultar-los."""
+    def bloquejar(*args, **kwargs):
+        raise AssertionError("Petició HTTP real durant una prova: simula la resposta")
+    monkeypatch.setattr(requests.sessions.Session, "request", bloquejar)
 
 
 @pytest.fixture

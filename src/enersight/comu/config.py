@@ -28,6 +28,7 @@ class Config:
 
     dades: dict[str, Any] = field(default_factory=dict)
     arrel: Path = ARREL_PROJECTE
+    crear_directoris: bool = True
 
     # --- Accés genèric ---------------------------------------------------
     def __getitem__(self, clau: str) -> Any:
@@ -46,18 +47,19 @@ class Config:
         return int(self.dades.get("llavor", 42))
 
     def ruta(self, nom: str) -> Path:
-        """Retorna una ruta absoluta de la secció 'rutes' i crea el directori pare."""
+        """Resol la ruta; només crea carpetes si la configuració ho permet."""
         ruta = Path(self.dades["rutes"][nom])
         if not ruta.is_absolute():
             ruta = self.arrel / ruta
         # Si és un fitxer (té extensió) creem el directori pare; si no, el propi directori.
-        (ruta.parent if ruta.suffix else ruta).mkdir(parents=True, exist_ok=True)
+        if self.crear_directoris:
+            (ruta.parent if ruta.suffix else ruta).mkdir(parents=True, exist_ok=True)
         return ruta
 
 
-def carregar_config(ruta: str | Path | None = None) -> Config:
+def carregar_config(ruta: str | Path | None = None, *, crear_directoris: bool = True) -> Config:
     """Carrega la configuració des de `ruta`, ENERSIGHT_CONFIG o config.yaml."""
     ruta = Path(ruta or os.environ.get("ENERSIGHT_CONFIG", ARREL_PROJECTE / "config.yaml"))
     with open(ruta, encoding="utf-8") as f:
         dades = yaml.safe_load(f) or {}
-    return Config(dades=dades, arrel=ruta.resolve().parent)
+    return Config(dades=dades, arrel=ruta.resolve().parent, crear_directoris=crear_directoris)

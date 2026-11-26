@@ -34,7 +34,7 @@ from enersight.comu.config import carregar_config  # noqa: E402
 from enersight.dashboard import dades as D  # noqa: E402
 from enersight.dashboard import grafics as G  # noqa: E402
 
-cfg = carregar_config()
+cfg = carregar_config(crear_directoris=False)
 st.set_page_config(page_title="EnerSight", page_icon="⚡", layout="wide")
 st.title(cfg["tauler"]["titol"])
 
@@ -83,13 +83,19 @@ alertes_edifici = D.alertes_en_periode(alertes_totes[alertes_totes["building_id"
 serie = afegir_z(D.filtrar_prediccions(dades.prediccions, edifici, model, inici, fi), sigma)
 kpi = D.indicadors(serie, alertes_edifici)
 
-tab1, tab2, tab3, tab4 = st.tabs(["📈 Consum i predicció", "🚨 Alertes", "🧠 Models", "🧹 Qualitat de dades"])
+
+def _num(x: float, dec: int = 0) -> str:
+    """Format numèric català: punt per als milers i coma per als decimals."""
+    return f"{x:,.{dec}f}".replace(",", "X").replace(".", ",").replace("X", ".")
+
+
+tab1, tab2, tab3, tab4 = st.tabs(["Consum i predicció", "Alertes", "Models", "Qualitat de dades"])
 
 with tab1:
     c1, c2, c3, c4 = st.columns(4)
-    c1.metric("Consum real", f"{kpi['consum_real_kwh']:,.0f} kWh")
-    c2.metric("Consum previst", f"{kpi['consum_predit_kwh']:,.0f} kWh")
-    c3.metric("Desviació", f"{kpi['desviacio_pct']:+.1f} %")
+    c1.metric("Consum real", f"{_num(kpi['consum_real_kwh'])} kWh")
+    c2.metric("Consum previst", f"{_num(kpi['consum_predit_kwh'])} kWh")
+    c3.metric("Desviació", f"{'+' if kpi['desviacio_pct'] >= 0 else '−'}{_num(abs(kpi['desviacio_pct']), 1)} %")
     c4.metric("Alertes (crítiques)", f"{kpi['alertes_atencio'] + kpi['alertes_critiques']} ({kpi['alertes_critiques']})")
     st.plotly_chart(G.grafic_real_vs_prediccio(serie, alertes_edifici, f"{edifici} · model {model}"), width="stretch")
     st.caption("Franges taronja = alerta d'atenció · franges vermelles = alerta crítica")
@@ -114,6 +120,8 @@ with tab3:
     st.plotly_chart(G.grafic_metriques_models(dades.metriques[dades.metriques["building_id"] == edifici]), width="stretch")
     st.download_button("⬇️ Exportar mètriques (CSV)", dades.metriques.to_csv(index=False).encode("utf-8"),
                        "enersight_metriques.csv", "text/csv")
+    # TODO (TEA4 · Ainoa + Ian): seguiment de la deriva del model amb el MAPE mòbil de 30 dies
+    # i avís de reentrenament quan superi el llindar (apartat 3.8 de la memòria).
 
 with tab4:
     st.subheader("Informe de neteja (M1)")
