@@ -86,7 +86,7 @@ EnerSight/
 │   ├── alertes/                Detecció i registre d'alertes (M5)          (Ainoa)
 │   ├── dashboard/              Tauler Streamlit (M6)                       (Ainoa)
 │   └── api/                    API REST — esquelet, pendent del TEA4       (Ian, Ainoa)
-├── tests/                      26 proves (pytest), una bateria per mòdul
+├── tests/                      81 proves (pytest), una bateria per mòdul
 ├── notebooks/01_eda_arnau.ipynb
 ├── docs/AUTORIA.md
 ├── .github/workflows/proves.yml   Integració contínua
