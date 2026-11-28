@@ -110,19 +110,20 @@ EnerSight/
 
 ## Resultats (versió 0.9, mostra real de BDG2)
 
-Prova: octubre–desembre de 2017 · 30 edificis · 526.320 registres horaris · pipeline complet en 14 min.
+Prova: octubre–desembre de 2017 · 30 edificis · 526.320 registres horaris (98,1 % vàlids) · pipeline complet en 26,6 min (execució de referència del 26/11/2026 a la VM).
 
 | Model | CV(RMSE) validació | CV(RMSE) prova | NMBE prova | MAPE prova | Edificis ASHRAE |
 |---|---:|---:|---:|---:|---:|
-| XGBoost | 16,1 % | 14,5 % | -1,1 % | 10,5 % | 70,0 % |
-| Random Forest | 17,2 % | 15,7 % | -1,3 % | 11,4 % | 73,3 % |
-| Regressió Ridge ★ | 14,5 % | 17,2 % | -1,2 % | 12,1 % | 73,3 % |
-| Línia base estacional | 16,6 % | 18,9 % | -1,5 % | 12,2 % | 70,0 % |
+| XGBoost | 15,6 % | 13,5 % | -2,4 % | 10,3 % | 80,0 % |
+| Random Forest | 16,6 % | 15,6 % | -2,7 % | 10,9 % | 76,7 % |
+| Regressió Ridge ★ | 14,5 % | 17,2 % | -2,6 % | 11,9 % | 80,0 % |
+| Línia base estacional | 17,5 % | 20,6 % | -1,6 % | 12,2 % | 70,0 % |
+| Prophet (10 edificis, preliminar) | 17,4 % | 21,3 % | -7,3 % | 20,2 % | 40,0 % |
 
 ★ = model seleccionat · valors = mediana entre edificis
 
-* Model seleccionat (per validació): **Regressió Ridge**. Edificis que compleixen ASHRAE G14 (CV(RMSE) ≤ 30 % i |NMBE| ≤ 10 %): **73,3 %** (objectiu: ≥ 70 %).
-* Alertes al període de prova amb els llindars per defecte: **372** (131 crítiques).
+* Model seleccionat (per validació): **Regressió Ridge**. Edificis que compleixen ASHRAE G14 (CV(RMSE) ≤ 30 % i |NMBE| ≤ 10 %): **80,0 %** (objectiu: ≥ 70 %).
+* Alertes al període de prova amb els llindars per defecte: **256** (112 crítiques).
 * En mode demo es detecten **totes** les anomalies injectades, sense cap falsa alarma.
 
 ---
