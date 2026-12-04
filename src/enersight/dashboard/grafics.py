@@ -74,3 +74,15 @@ def grafic_metriques_models(metriques_edifici: pd.DataFrame) -> go.Figure:
     fig.add_hline(y=30, line_dash="dash", line_color="red", annotation_text="Límit ASHRAE 30 %")
     fig.update_layout(yaxis_title="CV(RMSE) %", height=320, margin=dict(l=10, r=10, t=20, b=10))
     return fig
+
+
+def grafic_deriva(mobil: pd.DataFrame, llindar: float, titol: str = "") -> go.Figure:
+    """MAPE diari i MAPE mòbil d'un edifici amb la línia del llindar de reentrenament (TEA4)."""
+    fig = go.Figure()
+    fig.add_trace(go.Bar(x=mobil["dia"], y=mobil["mape"], name="MAPE diari", marker_color="#C9D6E3"))
+    fig.add_trace(go.Scatter(x=mobil["dia"], y=mobil["mape_mobil"], name="MAPE mòbil", mode="lines",
+                             line=dict(color=COLOR_PRED, width=3)))
+    fig.add_hline(y=llindar, line_dash="dash", line_color="red", annotation_text="Llindar de reentrenament")
+    fig.update_layout(title=titol, yaxis_title="MAPE %", height=300, margin=dict(l=10, r=10, t=40, b=10),
+                      legend=dict(orientation="h", y=-0.2))
+    return fig
