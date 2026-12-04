@@ -33,6 +33,7 @@ from enersight.alertes.deteccio import afegir_z, detectar_alertes  # noqa: E402
 from enersight.comu.config import carregar_config  # noqa: E402
 from enersight.dashboard import dades as D  # noqa: E402
 from enersight.dashboard import grafics as G  # noqa: E402
+from enersight.models.deriva import estat_deriva, mape_mobil  # noqa: E402
 
 cfg = carregar_config(crear_directoris=False)
 st.set_page_config(page_title="EnerSight", page_icon="⚡", layout="wide")
@@ -120,8 +121,25 @@ with tab3:
     st.plotly_chart(G.grafic_metriques_models(dades.metriques[dades.metriques["building_id"] == edifici]), width="stretch")
     st.download_button("⬇️ Exportar mètriques (CSV)", dades.metriques.to_csv(index=False).encode("utf-8"),
                        "enersight_metriques.csv", "text/csv")
-    # TODO (TEA4 · Ainoa + Ian): seguiment de la deriva del model amb el MAPE mòbil de 30 dies
-    # i avís de reentrenament quan superi el llindar (apartat 3.8 de la memòria).
+
+    # Seguiment de la deriva del model (TEA4 · Ainoa + Ian · apartat 3.8 de la memòria)
+    cfg_deriva = cfg.get("deriva", {})
+    st.subheader(f"Seguiment de la deriva · model {model}")
+    estat = estat_deriva(dades.prediccions, dades.metriques, model, cfg_deriva)
+    n_reentrenar = int(estat["cal_reentrenar"].sum()) if len(estat) else 0
+    if n_reentrenar:
+        st.warning(f"⚠️ {n_reentrenar} edifici(s) superen el llindar de MAPE mòbil: cal reentrenar el model.")
+    else:
+        st.success("✅ Cap edifici no supera el llindar de MAPE mòbil.")
+    fila = estat[estat["building_id"] == edifici]
+    if not fila.empty:
+        mobil = mape_mobil(pred_model[pred_model["building_id"] == edifici],
+                           int(cfg_deriva.get("finestra_dies", 30)), int(cfg_deriva.get("min_dies", 7)))
+        st.plotly_chart(G.grafic_deriva(mobil, float(fila["llindar"].iloc[0]), edifici), width="stretch")
+    st.dataframe(estat.rename(columns={
+        "building_id": "Edifici", "dia": "Últim dia", "mape_referencia": "MAPE validació (%)",
+        "mape_mobil_actual": f"MAPE mòbil {cfg_deriva.get('finestra_dies', 30)} d (%)",
+        "llindar": "Llindar (%)", "cal_reentrenar": "Cal reentrenar"}).round(1), hide_index=True, width="stretch")
 
 with tab4:
     st.subheader("Informe de neteja (M1)")
