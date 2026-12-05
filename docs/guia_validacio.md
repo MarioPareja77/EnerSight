@@ -66,3 +66,54 @@ ni s'aplica retrospectivament la hipòtesi de precipitació zero a aquest CSV.
 La CLI acaba amb codi 1 si hi ha ERROR i 0 si només hi ha OK/AVIS.
 També accepta CSV.gz o Parquet; aquest últim requereix el motor Parquet
 corresponent. Les sortides locals de `data/` no es versionen a Git.
+
+## Demostració d'injecció d'errors (TEA4 · PA-03)
+
+Preparada el 05/12/2026, avançant la tasca prevista per al 07/12.
+`scripts/prova_validacio.py` adapta el script del paquet TEA4: primer exigeix
+que les dades originals no tinguin ERROR i després comprova, per separat,
+cinc temperatures de 85 °C i tres duplicats d'edifici i hora (o menys si
+la taula és més curta). La prova només se supera si es detecten tots dos
+tipus d'error. Així un error preexistent no es confon amb una injecció detectada.
+
+Execució local sense dades finals, amb una mostra sintètica explícita de
+400 hores construïda amb les funcions del projecte:
+
+```powershell
+.\.venv\Scripts\python.exe scripts/prova_validacio.py --demo
+```
+
+Per a una taula existent, es pot indicar `--fitxer ruta/features.parquet`
+o una ruta CSV/CSV.gz. Sense arguments llegeix `features.parquet` segons
+la configuració i el motor d'emmagatzematge del projecte. Si falta el fitxer
+no passa automàticament a demo. La mostra EDA local, amb meteorologia
+incompleta, dona NO SUPERADA a la fase de dades originals, tal com correspon.
+
+Comandament previst per a la VM, quan Mario incorpori `scripts/` al
+Dockerfile i hi hagi una taula de variables completa:
+
+```bash
+docker compose run --rm pipeline python scripts/prova_validacio.py
+```
+
+La còpia actual del Dockerfile encara no copia `scripts/`; la comprovació
+al contenidor queda pendent d'aquesta dependència i de les dades finals.
+La demostració no modifica dades, no desa informes i no executa el pipeline.
+Verifica el validador; no demostra que l'orquestrador ja aturi el pipeline.
+`--demo` tampoc substitueix la prova d'acceptació amb dades de la VM.
+
+Codis de sortida: **0** si les dues injeccions es detecten amb originals
+sense ERROR, **1** si falla aquesta condició i **2** davant problemes de
+lectura o d'arguments. Els AVIS es mostren i no bloquegen la demostració.
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest tests/test_prova_validacio.py tests/test_validacio.py -q
+```
+
+Verificació del 05/12/2026: **83 proves superades** a la bateria completa,
+incloent 10 proves noves de la demostració. El mode demo detecta les cinc
+temperatures i els tres duplicats. La mostra EDA real de 52.632 files es
+rebutja correctament pels errors originals i es conserva sense canvis;
+també es comprova el codi 2 quan falten les dades configurades.
+S'han instal·lat al `.venv` local `joblib` i `pyarrow`, dependències ja
+declarades a `requirements.txt`; no s'ha canviat el fitxer de dependències.
