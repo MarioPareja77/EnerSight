@@ -1,5 +1,5 @@
 # =============================================================================
-# EnerSight · Imatge única per als dos contenidors (pipeline i tauler)
+# EnerSight · Imatge única per als contenidors pipeline, tauler i API (v1.0)
 # Responsable: Mario Pareja Nieto (tasca 3.5 · desplegament a la VM)
 # =============================================================================
 FROM python:3.11-slim
@@ -19,6 +19,7 @@ RUN pip install --no-cache-dir -r requirements.txt
 COPY --chown=enersight:enersight config.yaml ./
 COPY --chown=enersight:enersight src ./src
 COPY --chown=enersight:enersight tests ./tests
+COPY --chown=enersight:enersight scripts ./scripts
 
 ENV PYTHONPATH=/app/src \
     PYTHONUNBUFFERED=1 \
