@@ -11,6 +11,8 @@ tècnic: només un navegador web actual.
 2. Si el navegador avisa que el certificat no és de confiança, accepteu-lo (és un certificat propi del projecte).
 3. Introduïu l'usuari i la contrasenya que us han donat.
 
+![Quadre d'accés amb usuari i contrasenya](img/00_acces_login.png)
+
 ## 2. Barra lateral: què voleu veure
 
 | Control | Per a què serveix |
@@ -27,6 +29,8 @@ amb les crítiques entre parèntesis) i el gràfic del consum real davant del pr
 d'atenció i les vermelles, crítiques. A sota, el gràfic del residu mostra quantes σ s'allunya el consum de
 l'esperat. Si l'edifici té alertes en el període, es llisten en una taula al final de la pestanya.
 
+![Pestanya Consum i predicció](img/01_consum_prediccio.png)
+
 **Alertes.** Totes les alertes del període de prova (octubre–desembre 2017), de tots els edificis, calculades amb el
 model i la sensibilitat triats a la barra lateral. Cada fila indica l'edifici, l'ús, l'inici i la fi, les hores, la
 gravetat, el tipus (excés de consum o consum inferior), la desviació màxima en σ i l'energia afectada en kWh.
@@ -34,8 +38,12 @@ Podeu filtrar per **gravetat** i per **edifici** (per defecte es mostren tots; t
 descarregar les alertes filtrades amb **⬇️ Exportar alertes (CSV)** per obrir-les amb un full de càlcul. El selector
 d'edifici i el període de la barra lateral no s'hi apliquen: aquesta pestanya té el seu propi filtre d'edifici.
 
+![Pestanya Alertes](img/02_alertes.png)
+
 **Models.** Resum dels resultats de cada model al període de prova, compliment del criteri ASHRAE Guideline 14 i
 comparació dels models per a l'edifici triat. Amb **⬇️ Exportar mètriques (CSV)** podeu descarregar les mètriques.
+
+![Pestanya Models: resum i comparació de models](img/03_models_comparacio.png)
 L'apartat **Seguiment de la deriva** indica si el model continua funcionant bé:
 
 * Un **gràfic** mostra l'error diari (MAPE diari, barres) i la seva mitjana dels últims 30 dies (MAPE mòbil, línia)
@@ -46,8 +54,14 @@ L'apartat **Seguiment de la deriva** indica si el model continua funcionant bé:
 
 El llindar és el més gran entre el 20 % i 1,5 vegades el MAPE que el model tenia en la validació.
 
+![Pestanya Models: seguiment de la deriva](img/04_models_deriva.png)
+
 **Qualitat de dades.** Informe de la neteja de cada edifici (valors corregits, completitud) i de la validació de les
 variables meteorològiques i de calendari.
+
+![Pestanya Qualitat de dades](img/05_qualitat_dades.png)
+
+![Pestanya Qualitat de dades: validació de variables](img/06_qualitat_validacio.png)
 
 ## 4. Com interpretar una alerta
 
