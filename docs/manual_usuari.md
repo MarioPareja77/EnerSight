@@ -30,8 +30,9 @@ l'esperat. Si l'edifici té alertes en el període, es llisten en una taula al f
 **Alertes.** Totes les alertes del període de prova (octubre–desembre 2017), de tots els edificis, calculades amb el
 model i la sensibilitat triats a la barra lateral. Cada fila indica l'edifici, l'ús, l'inici i la fi, les hores, la
 gravetat, el tipus (excés de consum o consum inferior), la desviació màxima en σ i l'energia afectada en kWh.
-Podeu filtrar per gravetat i descarregar-les amb **⬇️ Exportar alertes (CSV)** per obrir-les amb un full de càlcul.
-El selector d'edifici i el període de la barra lateral no s'hi apliquen.
+Podeu filtrar per **gravetat** i per **edifici** (per defecte es mostren tots; traieu els que no us interessin) i
+descarregar les alertes filtrades amb **⬇️ Exportar alertes (CSV)** per obrir-les amb un full de càlcul. El selector
+d'edifici i el període de la barra lateral no s'hi apliquen: aquesta pestanya té el seu propi filtre d'edifici.
 
 **Models.** Resum dels resultats de cada model al període de prova, compliment del criteri ASHRAE Guideline 14 i
 comparació dels models per a l'edifici triat. Amb **⬇️ Exportar mètriques (CSV)** podeu descarregar les mètriques.
