@@ -7,7 +7,7 @@
 # =============================================================================
 
 projecte: EnerSight
-versio: "0.1.0"          # versió inicial en desenvolupament
+versio: "1.0.0"          # versió final (TEA4)
 
 # 'demo'  -> genera dades sintètiques amb el mateix format que BDG2 (sense Internet).
 # 'bdg2'  -> descarrega i fa servir les dades reals del Building Data Genome Project 2.
@@ -48,6 +48,18 @@ neteja:
 # --- M6 · Tauler de control (Ainoa) ------------------------------------------
 tauler:
   titol: "EnerSight · Tauler de control"
+
+# --- M4/M6 · Seguiment de la deriva del model (Ian, Ainoa · TEA4) ----------
+deriva:
+  finestra_dies: 30         # MAPE mòbil dels últims 30 dies
+  min_dies: 7               # no s'avisa amb menys d'una setmana de dades
+  llindar_absolut_pct: 20   # avís si el MAPE mòbil supera el 20 %...
+  factor_relatiu: 1.5       # ...o 1,5 vegades el MAPE de validació (el que sigui més gran)
+
+# --- API REST (Ian, Ainoa · TEA4 · RF14) --------------------------------------
+# La clau NO es posa aquí: es llegeix de la variable d'entorn ENERSIGHT_API_KEY (fitxer .env).
+api:
+  max_files_resposta: 5000  # límit de files per petició de prediccions
 
 # --- M5 · Detecció d'alertes (Ainoa) -----------------------------------------
 alertes:

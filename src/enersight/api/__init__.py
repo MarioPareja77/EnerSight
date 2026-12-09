@@ -1,6 +1,5 @@
 """
-API REST de prediccions (requisit RF14, prioritat C) — PENDENT DEL TEA4.
+API REST de prediccions (requisit RF14, prioritat C) — implementada al TEA4.
 
-Responsables: Ian Flores Fernández (models) i Ainoa Piudo Cabello (alertes).
-Vegeu app.py per a l'esquelet i les tasques pendents.
+Responsables: Ian Flores Fernández (app.py) i Ainoa Piudo Cabello (servei.py).
 """

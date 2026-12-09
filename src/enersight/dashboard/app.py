@@ -10,7 +10,7 @@ Execució:
 Estructura (disseny de la tasca 2.3):
     Barra lateral : edifici, període, model i sensibilitat de les alertes (RF11)
     Pestanya 1    : indicadors + gràfic real vs. predicció + residu (RF10)
-    Pestanya 2    : taula d'alertes de tots els edificis + exportació CSV (RF12)
+    Pestanya 2    : taula d'alertes filtrable per gravetat i edifici + exportació CSV (RF12)
     Pestanya 3    : comparació de models i compliment ASHRAE G14 (RF06)
     Pestanya 4    : qualitat de dades (informe de neteja i validació)
 
@@ -33,6 +33,7 @@ from enersight.alertes.deteccio import afegir_z, detectar_alertes  # noqa: E402
 from enersight.comu.config import carregar_config  # noqa: E402
 from enersight.dashboard import dades as D  # noqa: E402
 from enersight.dashboard import grafics as G  # noqa: E402
+from enersight.models.deriva import estat_deriva, mape_mobil  # noqa: E402
 
 cfg = carregar_config(crear_directoris=False)
 st.set_page_config(page_title="EnerSight", page_icon="⚡", layout="wide")
@@ -83,13 +84,19 @@ alertes_edifici = D.alertes_en_periode(alertes_totes[alertes_totes["building_id"
 serie = afegir_z(D.filtrar_prediccions(dades.prediccions, edifici, model, inici, fi), sigma)
 kpi = D.indicadors(serie, alertes_edifici)
 
-tab1, tab2, tab3, tab4 = st.tabs(["📈 Consum i predicció", "🚨 Alertes", "🧠 Models", "🧹 Qualitat de dades"])
+
+def _num(x: float, dec: int = 0) -> str:
+    """Format numèric català: punt per als milers i coma per als decimals."""
+    return f"{x:,.{dec}f}".replace(",", "X").replace(".", ",").replace("X", ".")
+
+
+tab1, tab2, tab3, tab4 = st.tabs(["Consum i predicció", "Alertes", "Models", "Qualitat de dades"])
 
 with tab1:
     c1, c2, c3, c4 = st.columns(4)
-    c1.metric("Consum real", f"{kpi['consum_real_kwh']:,.0f} kWh")
-    c2.metric("Consum previst", f"{kpi['consum_predit_kwh']:,.0f} kWh")
-    c3.metric("Desviació", f"{kpi['desviacio_pct']:+.1f} %")
+    c1.metric("Consum real", f"{_num(kpi['consum_real_kwh'])} kWh")
+    c2.metric("Consum previst", f"{_num(kpi['consum_predit_kwh'])} kWh")
+    c3.metric("Desviació", f"{'+' if kpi['desviacio_pct'] >= 0 else '−'}{_num(abs(kpi['desviacio_pct']), 1)} %")
     c4.metric("Alertes (crítiques)", f"{kpi['alertes_atencio'] + kpi['alertes_critiques']} ({kpi['alertes_critiques']})")
     st.plotly_chart(G.grafic_real_vs_prediccio(serie, alertes_edifici, f"{edifici} · model {model}"), width="stretch")
     st.caption("Franges taronja = alerta d'atenció · franges vermelles = alerta crítica")
@@ -99,8 +106,13 @@ with tab1:
         st.dataframe(D.taula_alertes_presentacio(alertes_edifici, dades.buildings), hide_index=True, width="stretch")
 
 with tab2:
-    gravetats = st.multiselect("Gravetat", ["atencio", "critica"], default=["atencio", "critica"])
-    filtrades = alertes_totes[alertes_totes["gravetat"].isin(gravetats)]
+    f1, f2 = st.columns(2)
+    gravetats = f1.multiselect("Gravetat", ["atencio", "critica"], default=["atencio", "critica"])
+    edificis_triats = f2.multiselect("Edifici", list(etiquetes), default=list(etiquetes),
+                                     key="alertes_edificis", help="Per defecte es mostren tots els edificis.")
+    ids_triats = [etiquetes[e] for e in edificis_triats]
+    filtrades = alertes_totes[alertes_totes["gravetat"].isin(gravetats)
+                              & alertes_totes["building_id"].isin(ids_triats)]
     st.write(f"**{len(filtrades)}** alertes al període de prova amb els llindars actuals.")
     st.dataframe(D.taula_alertes_presentacio(filtrades, dades.buildings), hide_index=True, width="stretch")
     st.download_button("⬇️ Exportar alertes (CSV)", filtrades.to_csv(index=False).encode("utf-8"),
@@ -114,6 +126,25 @@ with tab3:
     st.plotly_chart(G.grafic_metriques_models(dades.metriques[dades.metriques["building_id"] == edifici]), width="stretch")
     st.download_button("⬇️ Exportar mètriques (CSV)", dades.metriques.to_csv(index=False).encode("utf-8"),
                        "enersight_metriques.csv", "text/csv")
+
+    # Seguiment de la deriva del model (TEA4 · Ainoa + Ian · apartat 3.8 de la memòria)
+    cfg_deriva = cfg.get("deriva", {})
+    st.subheader(f"Seguiment de la deriva · model {model}")
+    estat = estat_deriva(dades.prediccions, dades.metriques, model, cfg_deriva)
+    n_reentrenar = int(estat["cal_reentrenar"].sum()) if len(estat) else 0
+    if n_reentrenar:
+        st.warning(f"⚠️ {n_reentrenar} edifici(s) superen el llindar de MAPE mòbil: cal reentrenar el model.")
+    else:
+        st.success("✅ Cap edifici no supera el llindar de MAPE mòbil.")
+    fila = estat[estat["building_id"] == edifici]
+    if not fila.empty:
+        mobil = mape_mobil(pred_model[pred_model["building_id"] == edifici],
+                           int(cfg_deriva.get("finestra_dies", 30)), int(cfg_deriva.get("min_dies", 7)))
+        st.plotly_chart(G.grafic_deriva(mobil, float(fila["llindar"].iloc[0]), edifici), width="stretch")
+    st.dataframe(estat.rename(columns={
+        "building_id": "Edifici", "dia": "Últim dia", "mape_referencia": "MAPE validació (%)",
+        "mape_mobil_actual": f"MAPE mòbil {cfg_deriva.get('finestra_dies', 30)} d (%)",
+        "llindar": "Llindar (%)", "cal_reentrenar": "Cal reentrenar"}).round(1), hide_index=True, width="stretch")
 
 with tab4:
     st.subheader("Informe de neteja (M1)")

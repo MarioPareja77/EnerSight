@@ -1,17 +1,21 @@
 # =============================================================================
 # EnerSight · Orquestració local amb Docker Compose (Taula 13 de la memòria)
-# Responsable: Mario Pareja Nieto (tasca 3.5)
+# Responsable: Mario Pareja Nieto (tasca 3.5 · versió 1.0 del TEA4)
 #
+#   ./scripts/preparar_seguretat.sh <IP-VM>     # certificat, usuari del tauler i clau de l'API
 #   docker compose build
 #   docker compose run --rm pipeline            # executa el pipeline sota demanda
-#   docker compose up -d dashboard              # tauler a http://<IP-VM>:8501
+#   docker compose up -d                        # tauler, API i proxy HTTPS
+#
+#   Tauler: https://<IP-VM>/        API: https://<IP-VM>/api/docs
+#   Els serveis 'dashboard' i 'api' no publiquen cap port: només s'hi arriba pel proxy.
 # =============================================================================
 services:
   pipeline:
     build:
       context: .
       dockerfile: docker/Dockerfile
-    image: enersight:0.9
+    image: enersight:1.0
     container_name: enersight-pipeline
     command: ["python", "-m", "enersight.pipeline"]
     environment:
@@ -23,11 +27,11 @@ services:
     deploy:
       resources:
         limits:
-          cpus: "3"
+          cpus: "2"
           memory: 6g
 
   dashboard:
-    image: enersight:0.9
+    image: enersight:1.0
     build:
       context: .
       dockerfile: docker/Dockerfile
@@ -35,8 +39,8 @@ services:
     command: ["streamlit", "run", "src/enersight/dashboard/app.py",
               "--server.port=8501", "--server.address=0.0.0.0",
               "--server.headless=true", "--browser.gatherUsageStats=false"]
-    ports:
-      - "8501:8501"
+    expose:
+      - "8501"                    # només a la xarxa interna (abans: port 8501 publicat)
     volumes:
       - ./data:/app/data:ro       # el tauler només llegeix (principi de mínim privilegi)
     restart: unless-stopped
@@ -50,3 +54,52 @@ services:
         limits:
           cpus: "1"
           memory: 2g
+
+  api:                            # API REST de prediccions (TEA4 · RF14 · Ian i Ainoa)
+    image: enersight:1.0
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    container_name: enersight-api
+    command: ["uvicorn", "enersight.api.app:app", "--host", "0.0.0.0", "--port", "8000",
+              "--proxy-headers", "--forwarded-allow-ips=*"]
+    environment:
+      - ENERSIGHT_API_ROOT=/api   # la documentació (/api/docs) funciona darrere del proxy
+    env_file:
+      - .env                      # ENERSIGHT_API_KEY (no es versiona)
+    expose:
+      - "8000"
+    volumes:
+      - ./data:/app/data:ro
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8000/salut"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    deploy:
+      resources:
+        limits:
+          cpus: "1"
+          memory: 2g
+
+  proxy:                          # Proxy invers HTTPS + autenticació (TEA4 · Mario)
+    image: nginx:1.27-alpine
+    container_name: enersight-proxy
+    ports:
+      - "80:80"                   # només redirigeix a HTTPS
+      - "443:443"
+    volumes:
+      - ./docker/nginx/enersight.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./docker/nginx/certs:/etc/nginx/certs:ro
+      - ./docker/nginx/.htpasswd:/etc/nginx/.htpasswd:ro
+      - ./logs/nginx:/var/log/nginx
+    depends_on:
+      - dashboard
+      - api
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "--no-check-certificate", "https://127.0.0.1/api/salut"]
+      interval: 30s
+      timeout: 5s
+      retries: 3

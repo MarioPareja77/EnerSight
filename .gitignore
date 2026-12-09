@@ -25,3 +25,8 @@ Thumbs.db
 
 # Secrets (mai al repositori)
 .env
+
+# Seguretat del desplegament (TEA4): certificats, usuaris del tauler i claus
+docker/nginx/certs/
+docker/nginx/.htpasswd
+!.env.exemple
