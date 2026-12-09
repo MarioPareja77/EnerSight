@@ -42,8 +42,10 @@ la validació de zones horàries entre fonts continua sent necessària.
 
 `desar_informe(resultats, directori)` genera `validacio_variables.json` i
 `validacio_variables.md` i retorna False si hi ha errors o cap comprovació.
-El pipeline haurà d'utilitzar aquest retorn abans d'entrenar; no s'ha modificat
-el pipeline d'altres branques ni s'afirma que ja s'hagi integrat aquest control.
+El pipeline integrat de `main` ja utilitza aquest retorn abans d'entrenar:
+si és fals, l'etapa de variables llança un error i no publica `features`.
+La revisió del 09/12 afegeix una prova d'integració que comprova aquesta
+aturada i que models i alertes no s'executen.
 
 ## Execució
 
@@ -89,17 +91,24 @@ la configuració i el motor d'emmagatzematge del projecte. Si falta el fitxer
 no passa automàticament a demo. La mostra EDA local, amb meteorologia
 incompleta, dona NO SUPERADA a la fase de dades originals, tal com correspon.
 
-Comandament previst per a la VM, quan Mario incorpori `scripts/` al
-Dockerfile i hi hagi una taula de variables completa:
+Comandament per a la VM, amb la imatge reconstruïda i una taula de
+variables completa:
 
 ```bash
 docker compose run --rm pipeline python scripts/prova_validacio.py
 ```
 
-La còpia actual del Dockerfile encara no copia `scripts/`; la comprovació
-al contenidor queda pendent d'aquesta dependència i de les dades finals.
+El Dockerfile de Mario integrat el 09/12 ja copia `scripts/` a la imatge.
+La comprovació al contenidor amb dades finals continua pendent; Docker
+Desktop no tenia el motor en marxa durant aquesta revisió local.
 La demostració no modifica dades, no desa informes i no executa el pipeline.
-Verifica el validador; no demostra que l'orquestrador ja aturi el pipeline.
+El script verifica el validador; la prova d'integració següent comprova
+l'aturada de l'orquestrador amb entrades temporals:
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest tests/test_integracio_variables.py::test_pipeline_atura_models_si_variables_invalides -q
+```
+
 `--demo` tampoc substitueix la prova d'acceptació amb dades de la VM.
 
 Codis de sortida: **0** si les dues injeccions es detecten amb originals
@@ -117,3 +126,8 @@ rebutja correctament pels errors originals i es conserva sense canvis;
 també es comprova el codi 2 quan falten les dades configurades.
 S'han instal·lat al `.venv` local `joblib` i `pyarrow`, dependències ja
 declarades a `requirements.txt`; no s'ha canviat el fitxer de dependències.
+
+Verificació del 09/12/2026, després d'integrar `main`: **112 proves
+superades** amb la cobertura ampliada de CI. La prova nova de l'orquestrador
+confirma que un consum negatiu provoca ERROR, codi 1 i absència de crides
+a models/alertes. Les entrades i els informes d'aquesta prova són temporals.

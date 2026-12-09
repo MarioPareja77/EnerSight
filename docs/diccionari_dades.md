@@ -2,14 +2,15 @@
 
 Responsable: Arnau Guerra i González · Grup DataMakers
 
-Data de revisió: 05/12/2026
+Data de revisió: 09/12/2026
 
 ## 1. Abast i convencions
 
 Aquest document descriu els camps, les unitats, les claus i els valors absents
 de les dades d'EnerSight. Parteix del diccionari del paquet
 `TEA4_codi_EnerSight.zip`, contrastat amb el codi disponible al repositori i
-amb les dues mostres locals de variables. «v1.0» identifica la versió objectiu
+amb les dues mostres locals de variables. Revisat el 09/12 després de
+sincronitzar la branca amb `main`. «v1.0» identifica la versió objectiu
 del TEA4; no certifica que aquesta versió ja estigui desplegada.
 
 Les fonts són BDG2 i NASA POWER en mode real. El mode `demo` genera dades
@@ -27,11 +28,12 @@ Les dades de `data/` i els registres de `logs/` no es versionen a Git.
 | Identificadors | Les dades del flux normalitzat utilitzen `building_id` pseudonimitzat (`ED-001`, etc.). `site_id` identifica un lloc compartit per diversos edificis. |
 | Integritat | Les claus compostes de Parquet són contractes lògics, no restriccions del format. SQLite aplica les PK, `UNIQUE`, `NOT NULL` i `CHECK` que consten a l'esquema, però no hi declara claus foranes. |
 
-L'[orquestrador actual](../src/enersight/pipeline.py) només registra l'etapa
-`ingesta`. La resta de mòduls de variables, modelatge i alertes existeixen,
-però la seva presència no demostra una execució integrada ni la generació de
-totes les sortides. L'API i la deriva del paquet TEA4 encara estan pendents
-d'incorporació en aquesta còpia del repositori (apartat 6).
+L'[orquestrador actual](../src/enersight/pipeline.py) registra les etapes
+`ingesta`, `variables`, `models` i `alertes`; l'etapa de variables rebutja
+els ERROR abans de publicar les variables i continuar cap als models.
+L'API i la deriva ja estan incorporades al repositori (apartat 6).
+Això no certifica una execució de referència ni la disponibilitat de totes
+les sortides finals a la VM.
 
 ## 2. Fitxers i relacions
 
@@ -39,11 +41,11 @@ d'incorporació en aquesta còpia del repositori (apartat 6).
 |---|---|---|
 | `data/processed/readings.parquet` | Una lectura per (`building_id`, `timestamp`). | Ingesta i neteja / variables. |
 | `data/processed/weather_bdg2.parquet` | Meteorologia d'origen per lloc i hora; cal revisar duplicats de la font. | Ingesta / normalització meteorològica. |
-| `data/processed/weather.parquet` | Meteorologia normalitzada per (`site_id`, `timestamp`). Nom previst per a la integració. | Variables / construcció de variables. |
-| `data/processed/features.parquet` | Variables per (`building_id`, `timestamp`). Nom previst per a la integració. | Variables / models. |
-| `data/processed/predictions.parquet` | Predicció per (`building_id`, `timestamp`, `model`, `conjunt`). | Models / tauler, alertes i futura API. |
+| `data/processed/weather.parquet` | Meteorologia normalitzada per (`site_id`, `timestamp`). | Variables / construcció de variables. |
+| `data/processed/features.parquet` | Variables per (`building_id`, `timestamp`). | Variables / models. |
+| `data/processed/predictions.parquet` | Predicció per (`building_id`, `timestamp`, `model`, `conjunt`). | Models / tauler, alertes i API. |
 | `data/processed/sigma.parquet` | Dispersió per (`building_id`, `laborable`), per al model seleccionat. | Alertes / tauler i detecció. |
-| `data/enersight.db` | Taules `buildings`, `map_ids` i `alerts`. | Ingesta i alertes / tauler i futura API. |
+| `data/enersight.db` | Taules `buildings`, `map_ids` i `alerts`. | Ingesta i alertes / tauler i API. |
 
 La [capa d'emmagatzematge](../src/enersight/comu/emmagatzematge.py) escriu
 Parquet si pot importar `pyarrow`; en cas contrari substitueix l'extensió per
@@ -273,7 +275,7 @@ no garanteix que totes les exportacions tinguin els camps addicionals de SQL.
 | `data/informes/resum_prova.csv` | `model`, `edificis`, `cv_rmse_mediana`, `nmbe_mediana`, `mape_mediana`, `pct_compleix_ashrae` | Resum de prova; mètriques i compliment expressats en %, amb `model` com a índex amb nom. |
 | `data/informes/seleccio_model.json` | `model_seleccionat`, `criteri`, `pct_edificis_compleixen_ashrae_prova`, `objectiu_RNF01_assolit` | Textos, percentatge i booleà; el model es tria amb validació, i l'objectiu del projecte es calcula sobre prova. |
 | `alertes.csv` (ruta escollida en exportar) | Camps de les alertes rebudes per l'exportador. | Detall d'episodis; la ruta no està fixada per `exportar_csv`. |
-| `resum_alertes.csv` (si el cridador el desa) | `building_id`, `atencio`, `critica`, `total`, `exces_kwh` | Recompte per edifici i energia signada; `resum_alertes` retorna la taula però no crea el fitxer. |
+| `data/informes/resum_alertes.csv` | `building_id`, `atencio`, `critica`, `total`, `exces_kwh` | Recompte per edifici i energia signada; l'orquestrador desa el resultat de `resum_alertes`. |
 | `logs/darrera_execucio.json` | `data`, `segons_totals`, `etapes` | Data/hora local de l'execució sense zona explícita, durada total en segons i llista d'etapes. |
 | `logs/pipeline_AAAAMMDD_HHMMSS.log` | Data/hora, nivell, mòdul, missatge. | Registre textual de l'execució. |
 
@@ -288,16 +290,18 @@ NMBE poden ser absents si la mitjana real és zero; NMBE també si no hi ha
 prou observacions. El criteri implementat per al compliment horari és
 CV(RMSE) ≤ 30 % i |NMBE| ≤ 10 %.
 
-## 6. Contractes previstos del paquet TEA4
+## 6. Contractes de l'API i la deriva (TEA4)
 
-Els camps d'aquest apartat s'han revisat al ZIP de treball. No s'han
-incorporat els fitxers dels altres responsables ni s'ha verificat una API
-en funcionament. Cal revalidar-los quan es fusionin `api/servei.py`,
-`api/app.py` i `models/deriva.py`.
+Els camps inicialment revisats al ZIP s'han contrastat el 09/12 amb els
+fitxers integrats [api/servei.py](../src/enersight/api/servei.py),
+[api/app.py](../src/enersight/api/app.py) i
+[models/deriva.py](../src/enersight/models/deriva.py). La validació local
+amb TestClient utilitza dades temporals; la prova del servei desplegat i
+de les dades finals es registra a [proves_acceptacio.md](proves_acceptacio.md).
 
 ### 6.1. Respostes JSON de l'API
 
-| Ruta directa (GET) | Estructura prevista |
+| Ruta directa (GET) | Estructura |
 |---|---|
 | `/salut` | Objecte amb `estat` (`ok` o `sense_dades`), `versio` (text) i `dades_disponibles` (booleà). |
 | `/edificis` | Llista d'objectes amb `building_id`, `site_id`, `us_principal`, `superficie_m2`, `any_construccio`, `pais`, `completitud`, si els camps existeixen. |
@@ -305,11 +309,11 @@ en funcionament. Cal revalidar-los quan es fusionin `api/servei.py`,
 | `/edificis/{building_id}/alertes` | Objecte amb `building_id`, `total` (enter) i `alertes` (llista de `inici`, `fi`, `hores`, `gravetat`, `signe`, `desviacio_max_sigma`, `exces_kwh`, `model`, `estat`, si existeixen). |
 | `/models/resum` | Objecte amb `model_seleccionat`, `conjunt` (`prova`), `models` (registres de `resum_prova`) i `edificis_a_reentrenar` (llista de codis). |
 
-El proxy previst hi afegeix el prefix `/api/`. La conversió dels registres
+El proxy hi afegeix el prefix `/api/`. La conversió dels registres
 de pandas serialitza les columnes de tipus data a `AAAA-MM-DDTHH:MM:SS`
 sense zona i els valors absents a `null`. Els camps SQL `inici` i `fi` es
 converteixen a data abans de retornar-los. Cap resposta inclou `map_ids`
-ni `id_original`. El servei previst limita els codis a `ED-` més tres dígits.
+ni `id_original`. El servei limita els codis a `ED-` més tres dígits.
 
 ### 6.2. Taules calculades de deriva
 
@@ -329,9 +333,10 @@ absolut. Si no hi ha prou dades de MAPE mòbil, l'edifici no apareix a
 
 ## 7. Comprovació i límits de la revisió
 
-La revisió del 05/12/2026 contrasta els camps amb els constructors, el
-contracte de prediccions i l'esquema SQL del repositori, i amb els fitxers
-del ZIP per a les extensions pendents. Les mostres locals disponibles són:
+La revisió inicial del 05/12/2026 contrasta els camps amb els constructors,
+el contracte de prediccions, l'esquema SQL i les extensions del ZIP. La del
+09/12 actualitza el document amb l'orquestrador i els mòduls integrats de
+`main`. Les mostres locals disponibles són:
 
 | Mostra | Camps | Interpretació |
 |---|---|---|
@@ -356,3 +361,4 @@ no obtinguts.
 | Versió del document | Data | Canvi |
 |---|---|---|
 | v1.0 · revisió inicial TEA4 | 05/12/2026 | Contrast del borrador amb els camps reals del codi; ampliació de variables, SQL i informes; correcció d'horaris, absències i finestres històriques; identificació dels contractes TEA4 pendents d'integració. |
+| v1.0 · integració TEA4 | 09/12/2026 | Actualització de l'orquestrador, les sortides d'alertes i els contractes d'API/deriva amb el codi integrat de `main`. |

@@ -63,3 +63,49 @@ def test_cli_validacio_codi_sortida_i_informes(taula_integrada, tmp_path, monkey
     assert (sortida / "validacio_variables.md").exists()
     resultats = json.loads((sortida / "validacio_variables.json").read_text(encoding="utf-8"))
     assert any(r["estat"] == "ERROR" for r in resultats) == invalid
+
+
+def test_pipeline_atura_models_si_variables_invalides(taula_integrada, tmp_path, monkeypatch):
+    """PA-03: el rebuig de M3 arriba a l'orquestrador abans d'entrenar."""
+    from unittest.mock import Mock
+
+    import yaml
+
+    from enersight import pipeline
+    from enersight.comu.emmagatzematge import desar_sql, escriure_taula, existeix_taula
+
+    df = taula_integrada
+    lectures = df[["building_id", "timestamp", "consum_kwh"]].copy()
+    lectures.loc[0, "consum_kwh"] = -10.0
+    meta = df[["building_id", "site_id", "pais", "superficie_m2", "us_principal"]].drop_duplicates()
+    meta = meta.assign(lat=41.0, lng=2.0)
+    meteo = df[["site_id", "timestamp"]].drop_duplicates().assign(
+        airTemperature=20.0, dewTemperature=10.0, cloudCoverage=4.0, precipDepth1HR=0.0,
+    )
+    proc = tmp_path / "data/processed"
+    escriure_taula(lectures, proc / "readings.parquet")
+    escriure_taula(meteo, proc / "weather_bdg2.parquet")
+    desar_sql(meta, "buildings", tmp_path / "data/enersight.db")
+    config = tmp_path / "config.yaml"
+    config.write_text(yaml.safe_dump({
+        "mode": "demo", "meteo": {"font": "bdg2"},
+        "rutes": {"dades_processades": "data/processed", "dades_brutes": "data/raw",
+                  "sqlite": "data/enersight.db", "informes": "data/informes", "logs": "logs"},
+    }), encoding="utf-8")
+    # Les entrades d'ingesta ja són al directori temporal. La resta del flux
+    # de variables és real: meteorologia, construcció, validació i informe.
+    monkeypatch.setitem(pipeline.FUNCIONS, "ingesta", lambda cfg, info: None)
+    models, alertes = Mock(), Mock()
+    monkeypatch.setitem(pipeline.FUNCIONS, "models", models)
+    monkeypatch.setitem(pipeline.FUNCIONS, "alertes", alertes)
+    monkeypatch.setattr(pipeline, "configurar_registre", lambda ruta: ruta / "pipeline.log")
+
+    assert pipeline.main(["--config", str(config)]) == 1
+    models.assert_not_called()
+    alertes.assert_not_called()
+    assert not existeix_taula(proc / "features.parquet")
+    informe = json.loads((tmp_path / "data/informes/validacio_variables.json").read_text(encoding="utf-8"))
+    assert any(r["comprovacio"] == "Consum objectiu" and r["estat"] == "ERROR" for r in informe)
+    resum = json.loads((tmp_path / "logs/darrera_execucio.json").read_text(encoding="utf-8"))
+    assert [e["etapa"] for e in resum["etapes"]] == ["ingesta", "variables"]
+    assert resum["etapes"][-1]["estat"].startswith("error:")
