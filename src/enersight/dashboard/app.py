@@ -10,7 +10,7 @@ Execució:
 Estructura (disseny de la tasca 2.3):
     Barra lateral : edifici, període, model i sensibilitat de les alertes (RF11)
     Pestanya 1    : indicadors + gràfic real vs. predicció + residu (RF10)
-    Pestanya 2    : taula d'alertes de tots els edificis + exportació CSV (RF12)
+    Pestanya 2    : taula d'alertes filtrable per gravetat i edifici + exportació CSV (RF12)
     Pestanya 3    : comparació de models i compliment ASHRAE G14 (RF06)
     Pestanya 4    : qualitat de dades (informe de neteja i validació)
 
@@ -106,8 +106,13 @@ with tab1:
         st.dataframe(D.taula_alertes_presentacio(alertes_edifici, dades.buildings), hide_index=True, width="stretch")
 
 with tab2:
-    gravetats = st.multiselect("Gravetat", ["atencio", "critica"], default=["atencio", "critica"])
-    filtrades = alertes_totes[alertes_totes["gravetat"].isin(gravetats)]
+    f1, f2 = st.columns(2)
+    gravetats = f1.multiselect("Gravetat", ["atencio", "critica"], default=["atencio", "critica"])
+    edificis_triats = f2.multiselect("Edifici", list(etiquetes), default=list(etiquetes),
+                                     key="alertes_edificis", help="Per defecte es mostren tots els edificis.")
+    ids_triats = [etiquetes[e] for e in edificis_triats]
+    filtrades = alertes_totes[alertes_totes["gravetat"].isin(gravetats)
+                              & alertes_totes["building_id"].isin(ids_triats)]
     st.write(f"**{len(filtrades)}** alertes al període de prova amb els llindars actuals.")
     st.dataframe(D.taula_alertes_presentacio(filtrades, dades.buildings), hide_index=True, width="stretch")
     st.download_button("⬇️ Exportar alertes (CSV)", filtrades.to_csv(index=False).encode("utf-8"),
