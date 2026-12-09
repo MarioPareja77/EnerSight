@@ -11,6 +11,8 @@ tècnic: només un navegador web actual.
 2. Si el navegador avisa que el certificat no és de confiança, accepteu-lo (és un certificat propi del projecte).
 3. Introduïu l'usuari i la contrasenya que us han donat.
 
+![Quadre d'accés amb usuari i contrasenya](img/00_acces_login.png)
+
 ## 2. Barra lateral: què voleu veure
 
 | Control | Per a què serveix |
