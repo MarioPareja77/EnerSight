@@ -44,6 +44,7 @@ d'edifici i el període de la barra lateral no s'hi apliquen: aquesta pestanya t
 comparació dels models per a l'edifici triat. Amb **⬇️ Exportar mètriques (CSV)** podeu descarregar les mètriques.
 
 ![Pestanya Models: resum i comparació de models](img/03_models_comparacio.png)
+
 L'apartat **Seguiment de la deriva** indica si el model continua funcionant bé:
 
 * Un **gràfic** mostra l'error diari (MAPE diari, barres) i la seva mitjana dels últims 30 dies (MAPE mòbil, línia)
@@ -57,9 +58,10 @@ El llindar és el més gran entre el 20 % i 1,5 vegades el MAPE que el model ten
 ![Pestanya Models: seguiment de la deriva](img/04_models_deriva.png)
 
 **Qualitat de dades.** Informe de la neteja de cada edifici (valors corregits, completitud) i de la validació de les
-variables meteorològiques i de calendari.
+variables meteorològiques i de calendari. A la primera captura es veu l'informe de neteja per edifici i, a la segona,
+la validació de variables. Si una comprovació surt com a **AVIS**, no és un error: indica una cosa a tenir en compte.
 
-![Pestanya Qualitat de dades](img/05_qualitat_dades.png)
+![Pestanya Qualitat de dades: informe de neteja](img/05_qualitat_dades.png)
 
 ![Pestanya Qualitat de dades: validació de variables](img/06_qualitat_validacio.png)
 
@@ -77,6 +79,7 @@ un tancament no previst o un comptador aturat).
 
 * **No veig cap dada.** L'administrador encara no ha executat el pipeline.
 * **Les alertes canvien quan moc els controls.** És normal: la sensibilitat recalcula les alertes al moment.
+* **A Qualitat de dades surt una comprovació amb «AVIS».** És normal: per exemple, el consum objectiu té valors absents que s'han de filtrar abans d'entrenar els models. No afecta l'ús del tauler.
 * **Què vol dir «MAPE mòbil»?** És l'error mitjà del model en els últims 30 dies. Si creix molt respecte a quan es va
   validar el model, ja no s'ajusta bé al consum actual i convé tornar-lo a entrenar.
 * **Puc fer servir les dades en un altre programa?** Sí: amb l'exportació CSV o, si en teniu una clau, amb l'API
