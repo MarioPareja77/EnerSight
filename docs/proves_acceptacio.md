@@ -25,7 +25,7 @@ Fitxa de l'entorn de prova (es conserva amb les evidències):
 |---|---|
 | Commit complet de la versió provada (`git rev-parse HEAD`) | `2424c274dc1882fa27c976720324c82f37c6fce2` |
 | Etiqueta final (`v1.0-tea4`, quan existeixi) | `v1.0-tea4` (creada el 10/12/2026 sobre el commit anterior) |
-| VM, sistema, CPU, RAM i versions de Docker/Compose/Python | VM de VirtualBox de Mario (nom de màquina `ubuntu2204`): Ubuntu 24.04.5 LTS, 2 vCPU, 7,8 GiB de RAM. Docker 29.9.1, Docker Compose v5.6.0. Python 3.12.3 a la VM; els contenidors fan servir Python 3.11 (`python:3.11-slim`) |
+| VM, sistema, CPU, RAM i versions de Docker/Compose/Python | VM de VirtualBox de Mario (nom de màquina `enersight`): Ubuntu 24.04.5 LTS (nucli Linux 7.0.0-43), x86-64, 2 vCPU, 7,8 GiB de RAM. Docker 29.9.1, Docker Compose v5.6.0. Python 3.12.3 a la VM; els contenidors fan servir Python 3.11 (`python:3.11-slim`) |
 | URL del tauler i de l'API; accés directe o NAT amb reenviament | NAT amb reenviament 8443 → 443 (i 2222 → 22 per a SSH). Tauler: `https://localhost:8443/` · API: `https://localhost:8443/api` (documentació a `/api/docs`) |
 | Mode de dades (`bdg2` o `demo`), mostra i interval temporal | `bdg2` (dades reals). 30 edificis, 526.320 registres horaris de 2017 (98,1 % vàlids). Prova: octubre–desembre de 2017 |
 | Data i hora de l'execució de referència | 09/12/2026 a les 11:02:37 (camp `data` de `logs/darrera_execucio.json`), a la VM de Mario. Durada: 1.608,6 s (26,8 min) |
