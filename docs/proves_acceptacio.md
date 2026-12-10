@@ -184,14 +184,14 @@ Una prova bloquejada ha d'identificar el requisit previ que falta.
 
 | ID | Data i executor | Resultat obtingut / mesures | Estat | Evidència o URL | Incidència i repetició |
 |---|---|---|---|---|---|
-| PA-01 | PENDENT | PENDENT | PENDENT | PENDENT | PENDENT |
-| PA-02 | PENDENT | PENDENT | PENDENT | PENDENT | PENDENT |
-| PA-03 | 10/12/2026 · Mario (VM) i GitHub Actions | `prova_validacio.py` sobre les variables finals (526.320 files): 0 ERROR als originals (3 avisos coneguts); temperatura de 85 °C en 5 files detectada; 3 duplicats (edifici, hora) detectats. Resultat de l'script: SUPERADA, sense modificar dades. `test_pipeline_atura_models_si_variables_invalides` superada (dins de les 112 proves del contenidor i de la CI) | SUPERADA | Sortida de la VM del 10/12; [Actions](https://github.com/MarioPareja77/EnerSight/actions/runs/48537471617); vídeo Prova2: PENDENT | Cap |
-| PA-04 | PENDENT | PENDENT | PENDENT | PENDENT | PENDENT |
-| PA-05 | PENDENT | PENDENT | PENDENT | PENDENT | PENDENT |
-| PA-06 | PENDENT | PENDENT | PENDENT | PENDENT | PENDENT |
-| PA-07 | 10/12/2026 · Mario (VM) i GitHub Actions | Contenidor: 112 superades, 0 fallides, 0 omeses. Workflow Proves EnerSight del commit `2424c27` (etiqueta `v1.0-tea4`): jobs Ubuntu i Windows (Python 3.11) en verd, 112 superades, cobertura conjunta M3/API/deriva del 89 % (≥ 60 %), informes de cobertura publicats com a artifacts dels dos jobs | SUPERADA | [Actions, execució 48537471617](https://github.com/MarioPareja77/EnerSight/actions/runs/48537471617); vídeo Prova6: PENDENT | Cap. Només avisos d'obsolescència de pandas/starlette, sense efecte en els resultats |
-| PA-08 | PENDENT | PENDENT | PENDENT | PENDENT | PENDENT |
+| PA-01 | 09/12/2026 · Mario (VM) | Execució de referència en mode `bdg2`: 1.608,6 s (26,8 min, < 30 min); ingesta de 30 edificis i 526.320 files. Instal·lació en entorn separat, estat de totes les etapes i `estat_servei.sh`: PENDENT | PENDENT (es verifica en gravar el vídeo) | [Temporal: vídeo de la presentació](https://www.youtube.com/watch?v=_LVcendqxeA); `logs/darrera_execucio.json` | — |
+| PA-02 | 09/12/2026 · Mario (VM) | 98,1 % de registres vàlids a la ingesta (mostra completa). Completitud mínima per edifici (`informe_neteja.csv`) i revisió d'identificadors a les sortides públiques: PENDENT | PENDENT (es verifica en gravar el vídeo) | [Temporal: vídeo de la presentació](https://www.youtube.com/watch?v=_LVcendqxeA) | — |
+| PA-03 | 10/12/2026 · Mario (VM) i GitHub Actions | `prova_validacio.py` sobre les variables finals (526.320 files): 0 ERROR als originals (3 avisos coneguts); temperatura de 85 °C en 5 files detectada; 3 duplicats (edifici, hora) detectats. Resultat de l'script: SUPERADA, sense modificar dades. `test_pipeline_atura_models_si_variables_invalides` superada (dins de les 112 proves del contenidor i de la CI) | SUPERADA | Sortida de la VM del 10/12; [Actions](https://github.com/MarioPareja77/EnerSight/actions/runs/48537471617); vídeo Prova2: [Temporal: vídeo de la presentació](https://www.youtube.com/watch?v=_LVcendqxeA) | Cap |
+| PA-04 | 09/12/2026 · Ian (execució de referència) | 4 famílies avaluades a tots els edificis (línia base, Ridge, Random Forest i XGBoost) i Prophet en 10 edificis. Model seleccionat per validació: Ridge (CV(RMSE) de validació 14,5 %). Edificis que compleixen ASHRAE G14 al conjunt de prova: 80,0 % (≥ 70 %). Prophet: 40,0 % d'edificis ASHRAE, fora de la selecció | PENDENT (es verifica en gravar el vídeo) | [Temporal: vídeo de la presentació](https://www.youtube.com/watch?v=_LVcendqxeA); `resum_prova.csv`, `seleccio_model.json` | — |
+| PA-05 | 09/12/2026 · Ainoa (execució de referència) | 256 alertes (112 crítiques) al període de prova amb els llindars per defecte. Recompte amb la segona sensibilitat, clics fins a una alerta crítica, CSV exportat i estat de la deriva: PENDENT | PENDENT (es verifica en gravar el vídeo) | [Temporal: vídeo de la presentació](https://www.youtube.com/watch?v=_LVcendqxeA); `alertes.csv` | — |
+| PA-06 | PENDENT · Ian | PENDENT | PENDENT (es verifica en gravar el vídeo) | [Temporal: vídeo de la presentació](https://www.youtube.com/watch?v=_LVcendqxeA) | — |
+| PA-07 | 10/12/2026 · Mario (VM) i GitHub Actions | Contenidor: 112 superades, 0 fallides, 0 omeses. Workflow Proves EnerSight del commit `2424c27` (etiqueta `v1.0-tea4`): jobs Ubuntu i Windows (Python 3.11) en verd, 112 superades, cobertura conjunta M3/API/deriva del 89 % (≥ 60 %), informes de cobertura publicats com a artifacts dels dos jobs | SUPERADA | [Actions, execució 48537471617](https://github.com/MarioPareja77/EnerSight/actions/runs/48537471617); vídeo Prova6: [Temporal: vídeo de la presentació](https://www.youtube.com/watch?v=_LVcendqxeA) | Cap. Només avisos d'obsolescència de pandas/starlette, sense efecte en els resultats |
+| PA-08 | PENDENT · Mario | PENDENT | PENDENT (es verifica en gravar el vídeo) | [Temporal: vídeo de la presentació](https://www.youtube.com/watch?v=_LVcendqxeA) | — |
 | PA-09 | Fins al 10/12/2026 · tots (3 usuaris externs per membre) | 12 qüestionaris SUS complets. Mitjana 70,0 (mínim 57,5, màxim 77,5); usabilitat bona segons el barem de referència | SUPERADA (mitjana ≥ 68) | Apartat 4 i qüestionari emplenat (`Questionari_SUS_EnerSight_Emplenat.docx`), document C | Temps i clics no mesurats en aquesta sessió (vegeu l'apartat 4) |
 
 ## 4. Qüestionari d'usabilitat SUS (PA-09)
@@ -295,14 +295,14 @@ com a màxim 5 minuts; la suma màxima és 25 minuts.
 
 | Nom del vídeo | Autor | Cobertura | Durada prevista | URL i durada reals |
 |---|---|---|---|---|
-| `TEA4_Prova1_EnerSight` | Mario | PA-01 i PA-02 | 3:30 | PENDENT |
-| `TEA4_Prova2_EnerSight` | Arnau | PA-03 | 3:30 | PENDENT |
-| `TEA4_Prova3_EnerSight` | Ian | PA-04 | 3:30 | PENDENT |
-| `TEA4_Prova4_EnerSight` | Ainoa | PA-05 | 3:30 | PENDENT |
-| `TEA4_Prova5_EnerSight` | Ian | PA-06 | 3:30 | PENDENT |
-| `TEA4_Prova6_EnerSight` | Arnau | PA-07 | 3:30 | PENDENT |
-| `TEA4_Prova7_EnerSight` | Mario | PA-08 | 3:30 | PENDENT |
-| Total | — | PA-09 es documenta amb el registre SUS | 24:30 | PENDENT |
+| `TEA4_Prova1_EnerSight` | Mario | PA-01 i PA-02 | 3:30 | [Temporal: vídeo de la presentació](https://www.youtube.com/watch?v=_LVcendqxeA) (substituir per l'URL del screencast) |
+| `TEA4_Prova2_EnerSight` | Arnau | PA-03 | 3:30 | [Temporal: vídeo de la presentació](https://www.youtube.com/watch?v=_LVcendqxeA) (substituir per l'URL del screencast) |
+| `TEA4_Prova3_EnerSight` | Ian | PA-04 | 3:30 | [Temporal: vídeo de la presentació](https://www.youtube.com/watch?v=_LVcendqxeA) (substituir per l'URL del screencast) |
+| `TEA4_Prova4_EnerSight` | Ainoa | PA-05 | 3:30 | [Temporal: vídeo de la presentació](https://www.youtube.com/watch?v=_LVcendqxeA) (substituir per l'URL del screencast) |
+| `TEA4_Prova5_EnerSight` | Ian | PA-06 | 3:30 | [Temporal: vídeo de la presentació](https://www.youtube.com/watch?v=_LVcendqxeA) (substituir per l'URL del screencast) |
+| `TEA4_Prova6_EnerSight` | Arnau | PA-07 | 3:30 | [Temporal: vídeo de la presentació](https://www.youtube.com/watch?v=_LVcendqxeA) (substituir per l'URL del screencast) |
+| `TEA4_Prova7_EnerSight` | Mario | PA-08 | 3:30 | [Temporal: vídeo de la presentació](https://www.youtube.com/watch?v=_LVcendqxeA) (substituir per l'URL del screencast) |
+| Total | — | PA-09 es documenta amb el registre SUS | 24:30 | PENDENT (suma de les durades reals) |
 
 Marge previst fins al límit global: 30 segons. Cronometrar els vídeos
 finals i ajustar-los si cal. Enllaçar cada prova del registre de resultats
@@ -316,9 +316,10 @@ resultat esperat, resultat real, estat, autor i URL. Afegir PA-09 amb les
 respostes i el càlcul SUS. No exportar una versió definitiva amb resultats
 PENDENTS presentats com a superats.
 
-La presentació narrada d'uns 15 minuts de l'apartat D és un lliurable
-diferent; la planificació n'assigna la narració a Mario i el muntatge a
-Ainoa. No s'inclou en els 25 minuts dels screencasts d'aquest apartat.
+La presentació narrada de l'apartat D és un lliurable diferent, narrat per
+Mario i ja publicat a YouTube: https://www.youtube.com/watch?v=_LVcendqxeA. No s'inclou en els 25 minuts dels
+screencasts d'aquest apartat. Mentre no es pugen els screencasts, els
+enllaços d'aquest document marcats com a temporals apunten a aquest vídeo.
 
 ## 6. Control de versions
 
@@ -334,3 +335,4 @@ Docker no estava disponible i no hi havia les taules finals a `data/`.
 |---|---|---|
 | 09/12/2026 | Preparació de PA-01 a PA-09, procediments, registre de resultats, qüestionari SUS i relació d'evidències del document C. Sense resultats d'acceptació inventats. | Arnau |
 | 10/12/2026 | Fitxa de l'entorn (apartat 1), resultats de PA-03, PA-07 i PA-09 i registre SUS amb 12 usuaris (apartat 4). | Mario |
+| 10/12/2026 | Mesures de l'execució de referència a PA-01, PA-02, PA-04 i PA-05; enllaços temporals al vídeo de la presentació mentre no es pugen els screencasts. | Mario |
