@@ -4,7 +4,7 @@ Projecte EnerSight · Grup DataMakers
 
 Responsable de coordinació: Arnau Guerra i González
 
-Preparació: 09/12/2026 · Execució prevista: 10–11/12/2026
+Preparació: 09/12/2026 · Execució: 10–13/12/2026 · Darrera actualització: 10/12/2026
 
 ## 1. Abast, versió i registre
 
@@ -14,24 +14,24 @@ Serveix per executar-les, recollir resultats reals i preparar el document C
 planificació facilitada; abans del tancament s'han de contrastar amb la
 memòria definitiva i registrar qualsevol canvi de criteri acordat pel grup.
 
-**Estat inicial: totes les proves d'acceptació estan PENDENTS.** Les proves
-automàtiques locals i les dades sintètiques ajuden a preparar-les; no
-substitueixen la validació del desplegament final ni les respostes d'usuaris.
-Les xifres del README o de guies anteriors tampoc són resultats d'aquesta acta.
+**Estat a 10/12/2026:** PA-03, PA-07 i PA-09 superades; la resta es completen
+amb la gravació dels screencasts (11–13/12). Les proves automàtiques locals i
+les dades sintètiques ajuden a preparar-les; no substitueixen la validació del
+desplegament final ni les respostes d'usuaris.
 
-Abans de començar, completeu aquesta fitxa i conserveu-la amb les evidències:
+Fitxa de l'entorn de prova (es conserva amb les evidències):
 
 | Dada | Valor real a registrar |
 |---|---|
-| Commit complet de la versió provada (`git rev-parse HEAD`) | PENDENT |
-| Etiqueta final (`v1.0-tea4`, quan existeixi) | PENDENT |
-| VM, sistema, CPU, RAM i versions de Docker/Compose/Python | PENDENT |
-| URL del tauler i de l'API; accés directe o NAT amb reenviament | PENDENT |
-| Mode de dades (`bdg2` o `demo`), mostra i interval temporal | PENDENT |
-| Data i hora de l'execució de referència | PENDENT |
-| Còpia dels informes i del resum d'execució utilitzats | PENDENT |
-| Model seleccionat i llindars d'alerta/deriva | PENDENT |
-| Participants, responsable i data de cada prova | PENDENT |
+| Commit complet de la versió provada (`git rev-parse HEAD`) | `2424c274dc1882fa27c976720324c82f37c6fce2` |
+| Etiqueta final (`v1.0-tea4`, quan existeixi) | `v1.0-tea4` (creada el 10/12/2026 sobre el commit anterior) |
+| VM, sistema, CPU, RAM i versions de Docker/Compose/Python | VM de VirtualBox `ubuntu2204` (Ubuntu 22.04) de Mario. CPU, RAM i versions: PENDENT |
+| URL del tauler i de l'API; accés directe o NAT amb reenviament | NAT amb reenviament 8443 → 443 (i 2222 → 22 per a SSH). Tauler: `https://localhost:8443/` · API: `https://localhost:8443/api` (documentació a `/api/docs`) |
+| Mode de dades (`bdg2` o `demo`), mostra i interval temporal | `bdg2` (dades reals). 30 edificis, 526.320 registres horaris de 2017 (98,1 % vàlids). Prova: octubre–desembre de 2017 |
+| Data i hora de l'execució de referència | 09/12/2026, a la VM de Mario. Durada: 26,8 min. Hora d'inici: PENDENT (`logs/darrera_execucio.json`) |
+| Còpia dels informes i del resum d'execució utilitzats | `logs/darrera_execucio.json` i `data/informes/` (`resum_prova.csv`, `metriques_per_edifici.csv`, `seleccio_model.json`, `informe_neteja.csv`, `alertes.csv`) de l'execució del 09/12, compartits al grup |
+| Model seleccionat i llindars d'alerta/deriva | Regressió Ridge (selecció per validació). Alertes: atenció > 3σ durant ≥ 3 h; crítica > 4σ durant ≥ 6 h. Deriva: MAPE mòbil de 30 dies (mínim 7) per sobre de max(20 %, 1,5 × MAPE de validació) |
+| Participants, responsable i data de cada prova | Coordinació: Arnau. PA-01, PA-02 i PA-08: Mario · PA-03 i PA-07: Arnau · PA-04 i PA-06: Ian · PA-05: Ainoa · PA-09: tots (3 usuaris cadascú). Dates a l'apartat 3 |
 
 Utilitzeu els [manuals d'administració](manual_administracio.md) i
 [d'usuari](manual_usuari.md), la [guia de l'API](guia_api.md), la
@@ -186,65 +186,53 @@ Una prova bloquejada ha d'identificar el requisit previ que falta.
 |---|---|---|---|---|---|
 | PA-01 | PENDENT | PENDENT | PENDENT | PENDENT | PENDENT |
 | PA-02 | PENDENT | PENDENT | PENDENT | PENDENT | PENDENT |
-| PA-03 | PENDENT | PENDENT | PENDENT | PENDENT | PENDENT |
+| PA-03 | 10/12/2026 · Mario (VM) i GitHub Actions | `prova_validacio.py` sobre les variables finals (526.320 files): 0 ERROR als originals (3 avisos coneguts); temperatura de 85 °C en 5 files detectada; 3 duplicats (edifici, hora) detectats. Resultat de l'script: SUPERADA, sense modificar dades. `test_pipeline_atura_models_si_variables_invalides` superada (dins de les 112 proves del contenidor i de la CI) | SUPERADA | Sortida de la VM del 10/12; [Actions](https://github.com/MarioPareja77/EnerSight/actions/runs/48537471617); vídeo Prova2: PENDENT | Cap |
 | PA-04 | PENDENT | PENDENT | PENDENT | PENDENT | PENDENT |
 | PA-05 | PENDENT | PENDENT | PENDENT | PENDENT | PENDENT |
 | PA-06 | PENDENT | PENDENT | PENDENT | PENDENT | PENDENT |
-| PA-07 | PENDENT | PENDENT | PENDENT | PENDENT | PENDENT |
+| PA-07 | 10/12/2026 · Mario (VM) i GitHub Actions | Contenidor: 112 superades, 0 fallides, 0 omeses. Workflow Proves EnerSight del commit `2424c27` (etiqueta `v1.0-tea4`): jobs Ubuntu i Windows (Python 3.11) en verd, 112 superades, cobertura conjunta M3/API/deriva del 89 % (≥ 60 %), informes de cobertura publicats com a artifacts dels dos jobs | SUPERADA | [Actions, execució 48537471617](https://github.com/MarioPareja77/EnerSight/actions/runs/48537471617); vídeo Prova6: PENDENT | Cap. Només avisos d'obsolescència de pandas/starlette, sense efecte en els resultats |
 | PA-08 | PENDENT | PENDENT | PENDENT | PENDENT | PENDENT |
-| PA-09 | PENDENT | PENDENT | PENDENT | PENDENT | PENDENT |
+| PA-09 | Fins al 10/12/2026 · tots (3 usuaris externs per membre) | 12 qüestionaris SUS complets. Mitjana 70,0 (mínim 57,5, màxim 77,5); usabilitat bona segons el barem de referència | SUPERADA (mitjana ≥ 68) | Apartat 4 i qüestionari emplenat (`Questionari_SUS_EnerSight_Emplenat.docx`), document C | Temps i clics no mesurats en aquesta sessió (vegeu l'apartat 4) |
 
 ## 4. Qüestionari d'usabilitat SUS (PA-09)
 
-Realització prevista el 10/12 amb 2–3 persones externes al desenvolupament.
-Identificar-les amb codis U01–U03; no cal recollir-ne el nom complet.
-Obtenir la seva conformitat abans de gravar veu o pantalla. El moderador
-observa i registra l'ajuda; les respostes les dona cada participant.
+### Procediment aplicat
 
-### Preparació i tasques
+Es va utilitzar la System Usability Scale (SUS) de Brooke (1996) sense
+modificar: deu afirmacions fixes en l'ordre original, que alternen
+afirmacions positives (senars) i negatives (parells), amb una escala Likert
+d'1 (totalment en desacord) a 5 (totalment d'acord). L'única adaptació és
+substituir "sistema" per "tauler".
 
-Preparar una sessió autenticada, model seleccionat i llindars per defecte
-(atenció 3σ/3 hores; crítica 4σ/6 hores), amb els filtres inicials anotats.
-Comprovar abans que ED-004 té una alerta crítica; si no, acordar i anotar
-un edifici amb alerta i utilitzar-lo per a tots els participants.
+Cada membre del grup va passar el qüestionari a tres persones externes al
+projecte (12 usuaris, codis U01–U12; no se'n recull el nom). Abans de
+respondre, cada usuari va fer aquestes tasques al tauler durant 2–5 minuts:
 
-1. **T1:** trobar la darrera alerta crítica de l'edifici acordat i indicar
-   inici, durada i si és excés o defecte de consum.
-2. **T2:** canviar el llindar d'atenció a 3,5σ, mantenir el crític a 4σ i
-   les durades, i indicar el recompte d'alertes amb els filtres establerts.
-3. **T3:** exportar a CSV les alertes filtrades i localitzar el fitxer descarregat.
+1. Consultar el consum d'un edifici.
+2. Veure'n la predicció de consum.
+3. Revisar les alertes actives.
 
-Mesurar cada tasca des que s'acaba de llegir fins que la persona dona el
-resultat o desisteix. Comptar clics de ratolí o activacions equivalents
-de controls, incloent obertura de pestanyes i filtres; anotar per separat
-l'escriptura i els passos que requereixin ajuda. Fixar el mateix punt de
-partida per a tothom, registrar-lo i conservar els recomptes reals.
+Respecte a la preparació del 09/12 (2–3 persones amb tres tasques
+cronometrades), el grup va ampliar la mostra a 12 usuaris i va simplificar les
+tasques. En aquesta sessió no es van mesurar temps ni clics per tasca; el límit
+de clics fins a una alerta crítica es comprova a PA-05.
 
-| Participant | Data | Punt inicial, edifici i filtres | T1: èxit / segons / clics | T2: èxit / segons / clics | T3: èxit / segons / clics | Ajuda i observacions |
-|---|---|---|---|---|---|---|
-| U01 | PENDENT | PENDENT | PENDENT | PENDENT | PENDENT | PENDENT |
-| U02 | PENDENT | PENDENT | PENDENT | PENDENT | PENDENT | PENDENT |
-| U03 (si participa) | PENDENT | PENDENT | PENDENT | PENDENT | PENDENT | PENDENT |
+### Afirmacions
 
-### Afirmacions i respostes
+| Ítem | Afirmació |
+|---|---|
+| P1 | Crec que m'agradaria fer servir aquest tauler amb freqüència. |
+| P2 | He trobat el tauler innecessàriament complex. |
+| P3 | He trobat el tauler fàcil d'utilitzar. |
+| P4 | Crec que necessitaria l'ajuda d'una persona tècnica per poder-lo utilitzar. |
+| P5 | Les diferents funcions del tauler estan ben integrades. |
+| P6 | He trobat massa incoherències en el tauler. |
+| P7 | Crec que la majoria de la gent aprendria a fer-lo servir molt ràpidament. |
+| P8 | He trobat el tauler molt difícil de fer servir. |
+| P9 | M'he sentit segur/a fent servir el tauler. |
+| P10 | He hagut d'aprendre moltes coses abans de poder fer-lo servir. |
 
-Després de les tasques, valorar cada afirmació d'**1 (gens d'acord)** a
-**5 (totalment d'acord)**. No deixar respostes buides ni suggerir puntuacions.
-
-| Ítem | Afirmació adaptada al tauler | U01 | U02 | U03 |
-|---|---|---|---|---|
-| 1 | Crec que m'agradaria fer servir aquest tauler sovint. | — | — | — |
-| 2 | He trobat el tauler innecessàriament complex. | — | — | — |
-| 3 | He trobat el tauler fàcil d'utilitzar. | — | — | — |
-| 4 | Crec que necessitaria l'ajuda d'una persona tècnica per fer-lo servir. | — | — | — |
-| 5 | Les diferents funcions del tauler estan ben integrades. | — | — | — |
-| 6 | He trobat massa incoherències al tauler. | — | — | — |
-| 7 | Crec que la majoria de la gent aprendria a fer-lo servir de pressa. | — | — | — |
-| 8 | He trobat el tauler molt feixuc d'utilitzar. | — | — | — |
-| 9 | M'he sentit segur/a fent-lo servir. | — | — | — |
-| 10 | He hagut d'aprendre moltes coses abans de poder-lo fer servir. | — | — | — |
-
-### Càlcul i decisió
+### Càlcul
 
 Per participant amb les deu respostes vàlides:
 
@@ -252,23 +240,52 @@ Per participant amb les deu respostes vàlides:
 - Ítems parells 2, 4, 6, 8 i 10: contribució = 5 − resposta.
 - **SUS = 2,5 × suma de les deu contribucions**, entre 0 i 100.
 
-La puntuació SUS no és un percentatge de tasques completades. Comprovació
-aritmètica d'exemple, sense correspondre a cap participant: deu respostes
-iguals a 3 donen SUS = 50. Una resposta absent o fora d'1–5 fa que el
-qüestionari quedi incomplet; no s'imputa ni es compta a la mitjana.
+La puntuació SUS no és un percentatge de tasques completades. Una resposta
+absent o fora d'1–5 fa que el qüestionari quedi incomplet; no s'imputa ni es
+compta a la mitjana. Els 12 qüestionaris són complets.
 
-| Participant | Qüestionari complet | Suma de contribucions (0–40) | SUS (0–100) | Comentari principal |
-|---|---|---|---|---|
-| U01 | PENDENT | PENDENT | PENDENT | PENDENT |
-| U02 | PENDENT | PENDENT | PENDENT | PENDENT |
-| U03 (si participa) | PENDENT | PENDENT | PENDENT | PENDENT |
-| Resum | n vàlid: PENDENT | — | Mitjana: PENDENT | Rang i incidències: PENDENT |
+### Respostes i puntuacions
 
-El criteri del pla és mitjana SUS ≥ 68 amb almenys dos qüestionaris
-complets de persones externes. Conservar les puntuacions individuals,
-temps, clics i problemes encara que la mitjana superi el llindar.
-Amb 2–3 persones és una comprovació exploratòria; documentar les limitacions
-i les millores proposades. El límit de clics de PA-05 es registra per separat.
+El perfil i la franja d'edat són informatius i no intervenen en el càlcul.
+
+| Usuari | Entrevistador/a | Perfil | Edat | P1 | P2 | P3 | P4 | P5 | P6 | P7 | P8 | P9 | P10 | Suma (0–40) | SUS |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| U01 | Mario | Tècnic/a | 31–50 | 3 | 3 | 4 | 3 | 3 | 2 | 3 | 2 | 3 | 3 | 23 | 57,5 |
+| U02 | Mario | No tècnic/a | Més de 50 | 4 | 2 | 3 | 2 | 3 | 1 | 3 | 3 | 3 | 3 | 25 | 62,5 |
+| U03 | Mario | Gestió energètica | 18–30 | 5 | 3 | 3 | 2 | 4 | 3 | 3 | 2 | 4 | 3 | 26 | 65,0 |
+| U04 | Arnau | No tècnic/a | 31–50 | 4 | 1 | 5 | 3 | 4 | 2 | 3 | 3 | 3 | 3 | 27 | 67,5 |
+| U05 | Arnau | Tècnic/a | 18–30 | 3 | 2 | 3 | 2 | 5 | 2 | 3 | 1 | 3 | 2 | 28 | 70,0 |
+| U06 | Arnau | Gestió energètica | Més de 50 | 5 | 3 | 3 | 2 | 5 | 3 | 3 | 2 | 3 | 1 | 28 | 70,0 |
+| U07 | Ian | No tècnic/a | 31–50 | 3 | 1 | 4 | 1 | 4 | 2 | 3 | 3 | 5 | 3 | 29 | 72,5 |
+| U08 | Ian | Tècnic/a | 18–30 | 3 | 1 | 5 | 2 | 5 | 3 | 4 | 2 | 3 | 3 | 29 | 72,5 |
+| U09 | Ian | No tècnic/a | Més de 50 | 3 | 1 | 3 | 2 | 5 | 2 | 3 | 1 | 4 | 2 | 30 | 75,0 |
+| U10 | Ainoa | Gestió energètica | 31–50 | 4 | 3 | 5 | 1 | 4 | 3 | 5 | 1 | 3 | 3 | 30 | 75,0 |
+| U11 | Ainoa | Tècnic/a | 18–30 | 5 | 2 | 5 | 3 | 4 | 3 | 5 | 2 | 4 | 2 | 31 | 77,5 |
+| U12 | Ainoa | No tècnic/a | 31–50 | 5 | 3 | 3 | 2 | 4 | 3 | 5 | 1 | 3 | 1 | 30 | 75,0 |
+| **Mitjana** | | | | 3,9 | 2,1 | 3,8 | 2,1 | 4,2 | 2,4 | 3,6 | 1,9 | 3,4 | 2,4 | 28,0 | **70,0** |
+
+| Entrevistador/a | Usuaris | Mitjana SUS |
+|---|---|---|
+| Mario Pareja Nieto | U01–U03 | 61,7 |
+| Arnau Guerra i González | U04–U06 | 69,2 |
+| Ian Flores Fernández | U07–U09 | 73,3 |
+| Ainoa Piudo Cabello | U10–U12 | 75,8 |
+| **Total** | 12 usuaris | **70,0** |
+
+### Resultat i decisió
+
+| Indicador | Valor |
+|---|---|
+| Qüestionaris complets (n vàlid) | 12 de 12 |
+| Mitjana SUS | **70,0** |
+| Rang | 57,5 – 77,5 |
+| Interpretació (Bangor, Kortum i Miller, 2009; Sauro, 2011) | Usabilitat bona (68–80), per sobre de la mitjana habitual de 68 |
+| Comentaris lliures | No es van registrar al full de respostes |
+
+El criteri del pla és mitjana SUS ≥ 68 amb almenys dos qüestionaris complets
+de persones externes: **PA-09 superada**. Limitacions: mostra petita i de
+conveniència (coneguts de cada membre) i sense mesura de temps ni clics per
+tasca. Cap usuari no queda per sota de 50 (usabilitat no acceptable).
 
 ## 5. Relació de vídeos i preparació del document C
 
@@ -316,3 +333,4 @@ Docker no estava disponible i no hi havia les taules finals a `data/`.
 | Data | Canvi | Responsable |
 |---|---|---|
 | 09/12/2026 | Preparació de PA-01 a PA-09, procediments, registre de resultats, qüestionari SUS i relació d'evidències del document C. Sense resultats d'acceptació inventats. | Arnau |
+| 10/12/2026 | Fitxa de l'entorn (apartat 1), resultats de PA-03, PA-07 i PA-09 i registre SUS amb 12 usuaris (apartat 4). | Mario |
