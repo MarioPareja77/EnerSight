@@ -28,6 +28,9 @@ git clone https://github.com/MarioPareja77/EnerSight.git
 cd EnerSight
 git checkout v1.0-tea4
 
+# 1b. Permisos: els contenidors s'executen amb l'uid 1000 i han de poder escriure a data/ i logs/
+mkdir -p data logs && sudo chown -R 1000:1000 data logs
+
 # 2. Seguretat: certificat HTTPS, usuari del tauler i clau de l'API (una sola vegada)
 ./scripts/preparar_seguretat.sh localhost gestor      # nom d'accés (localhost amb NAT; si no, la IP de la VM) i usuari
 
@@ -139,6 +142,8 @@ Programació setmanal (opcional, `crontab -e`): `0 3 * * 1 cd ~/EnerSight && doc
 | El tauler es queda carregant | Falten les capçaleres de WebSocket al proxy | Comproveu `docker/nginx/enersight.conf` sense canvis |
 | El proxy surt `unhealthy` però el tauler funciona | El healthcheck apunta a `localhost`, que resol a IPv6 | Al `docker-compose.yml`, healthcheck del proxy amb `https://127.0.0.1/api/salut` |
 | No s'obre `https://localhost:8443/` des de l'amfitrió | Falta la regla de reenviament de VirtualBox | Afegiu la regla 8443 → 443 (apartat 5) |
+| `PermissionError: [Errno 13] Permission denied: '/app/logs/...'` en executar el pipeline | `logs/` o `data/` les ha creat Docker com a root i el contenidor (uid 1000) no hi pot escriure | `sudo chown -R 1000:1000 data logs` (pas 1b de la instal·lació) |
+| Amb `data/` buida, `/api/salut` respon 500 i l'API surt `unhealthy` | Limitació coneguda (INC-13): l'API intenta crear `data/processed`, però hi té `data/` en només lectura | Restaureu la còpia de seguretat o executeu el pipeline; després, `docker compose restart api proxy` |
 | `Killed` durant l'entrenament | Memòria insuficient | Reduïu `models.n_jobs` o `bdg2.mostra.max_edificis` |
 
 ## 9. Còpies de seguretat i recuperació
