@@ -80,6 +80,11 @@ un tancament no previst o un comptador aturat).
 * **No veig cap dada.** L'administrador encara no ha executat el pipeline.
 * **Les alertes canvien quan moc els controls.** És normal: la sensibilitat recalcula les alertes al moment.
 * **A Qualitat de dades surt una comprovació amb «AVIS».** És normal: per exemple, el consum objectiu té valors absents que s'han de filtrar abans d'entrenar els models. No afecta l'ús del tauler.
+* **Per què surten alertes durant les vacances de Nadal o d'estiu?** El model coneix els **festius oficials** del país
+  (per exemple, el 25 de desembre) i els tracta com a dies no laborables. En canvi, no coneix les **vacances escolars**
+  ni els tancaments propis de cada centre, perquè les dades de BDG2 no els informen. Durant aquests períodes el model
+  espera un consum de dia laborable, l'edifici consumeix menys i apareixen alertes de consum inferior. No indiquen cap
+  avaria: comproveu si el període coincideix amb vacances del centre.
 * **Què vol dir «MAPE mòbil»?** És l'error mitjà del model en els últims 30 dies. Si creix molt respecte a quan es va
   validar el model, ja no s'ajusta bé al consum actual i convé tornar-lo a entrenar.
 * **Puc fer servir les dades en un altre programa?** Sí: amb l'exportació CSV o, si en teniu una clau, amb l'API

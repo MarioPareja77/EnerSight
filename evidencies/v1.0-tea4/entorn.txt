@@ -1,0 +1,9 @@
+data_captura_utc: 2026-12-11T01:56:09Z
+carpeta_execucio: /home/enersight/EnerSight
+commit: fad787f33c9c157c3e94b91fe0784966a5ea635c
+etiqueta: v1.0-tea4-21-gfad787f
+canvis_locals_sense_commit: 1
+codi_identic_a_v1.0-tea4: sí (commit de l'etiqueta: 2424c274dc1882fa27c976720324c82f37c6fce2)
+sistema: Ubuntu 24.04.5 LTS · 7.0.0-43-generic
+docker: Docker version 29.9.1, build dfc520d
+compose: 5.6.0

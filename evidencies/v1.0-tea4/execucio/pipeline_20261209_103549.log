@@ -1,0 +1,47 @@
+2026-12-09 10:35:49,340 | INFO    | enersight.pipeline | EnerSight 1.0.0 · mode=bdg2 · log=pipeline_20261209_103549.log
+2026-12-09 10:35:49,340 | INFO    | enersight.pipeline | ▶ Inici de l'etapa: ingesta
+2026-12-09 10:35:49,525 | INFO    | enersight.ingesta.bdg2 | BDG2: electricity_cleaned.csv ja és a la cache local (175.0 MB)
+2026-12-09 10:35:49,525 | INFO    | enersight.ingesta.bdg2 | BDG2: metadata.csv ja és a la cache local (0.3 MB)
+2026-12-09 10:35:49,526 | INFO    | enersight.ingesta.bdg2 | BDG2: weather.csv ja és a la cache local (19.5 MB)
+2026-12-09 10:35:49,758 | INFO    | enersight.ingesta.bdg2 | Candidats per metadades: 900 edificis amb dades d'electricitat
+2026-12-09 10:35:51,906 | INFO    | enersight.ingesta.bdg2 | Mostra: 30 edificis de 15 llocs (completitud mínima 90 %)
+2026-12-09 10:35:52,621 | WARNING | enersight.ingesta.metadades | Metadades: 19 valors buits a 'any_construccio' imputats amb la mediana del lloc
+2026-12-09 10:35:54,612 | INFO    | enersight.ingesta.neteja | Neteja: 526320 files, 98.1 % de registres vàlids
+2026-12-09 10:35:54,638 | INFO    | enersight.comu.emmagatzematge | SQLite: 30 files a la taula 'map_ids'
+2026-12-09 10:35:54,651 | INFO    | enersight.comu.emmagatzematge | SQLite: 30 files a la taula 'buildings'
+2026-12-09 10:35:54,846 | INFO    | enersight.comu.emmagatzematge | Desada la taula readings.parquet (526320 files)
+2026-12-09 10:35:55,021 | INFO    | enersight.comu.emmagatzematge | Desada la taula weather_bdg2.parquet (261055 files)
+2026-12-09 10:35:55,039 | INFO    | enersight.pipeline | ■ Fi de l'etapa ingesta (5.7 s)
+2026-12-09 10:35:55,040 | INFO    | enersight.pipeline | ▶ Inici de l'etapa: variables
+2026-12-09 10:35:55,756 | INFO    | matplotlib.font_manager | generated new fontManager
+2026-12-09 10:35:56,682 | WARNING | enersight.variables.meteo | Lloc Bobcat sense coordenades vàlides: no es consulta NASA, s'intenta BDG2
+2026-12-09 10:35:56,692 | WARNING | enersight.variables.meteo | Lloc Bobcat sense latitud vàlida: radiació estimada amb 40.0 graus
+2026-12-09 10:35:56,706 | WARNING | enersight.variables.meteo | Nuvolositat absent: s'assumeix 4/8 per estimar la radiació
+2026-12-09 10:35:57,267 | WARNING | enersight.variables.meteo | Lloc Eagle sense coordenades vàlides: no es consulta NASA, s'intenta BDG2
+2026-12-09 10:35:57,278 | WARNING | enersight.variables.meteo | Lloc Eagle sense latitud vàlida: radiació estimada amb 40.0 graus
+2026-12-09 10:35:57,295 | WARNING | enersight.variables.meteo | Nuvolositat absent: s'assumeix 4/8 per estimar la radiació
+2026-12-09 10:35:57,499 | WARNING | enersight.variables.meteo | Lloc Gator sense coordenades vàlides: no es consulta NASA, s'intenta BDG2
+2026-12-09 10:35:57,510 | WARNING | enersight.variables.meteo | Lloc Gator sense latitud vàlida: radiació estimada amb 40.0 graus
+2026-12-09 10:35:57,523 | WARNING | enersight.variables.meteo | Nuvolositat absent: s'assumeix 4/8 per estimar la radiació
+2026-12-09 10:35:58,842 | WARNING | enersight.variables.meteo | Meteo: 6 valors invàlids de precipitacio es converteixen a NaN
+2026-12-09 10:35:59,446 | INFO    | enersight.comu.emmagatzematge | Desada la taula weather.parquet (263160 files)
+2026-12-09 10:36:03,752 | INFO    | enersight.variables.features | Features: 526320 files, 21 variables de model
+2026-12-09 10:36:05,712 | INFO    | enersight.comu.emmagatzematge | Desada la taula features.parquet (526320 files)
+2026-12-09 10:36:12,262 | INFO    | enersight.pipeline | ■ Fi de l'etapa variables (17.2 s)
+2026-12-09 10:36:12,263 | INFO    | enersight.pipeline | ▶ Inici de l'etapa: models
+2026-12-09 11:02:37,038 | INFO    | enersight.models.entrenament | Model seleccionat: ridge · 80.0 % d'edificis compleixen ASHRAE G14 a la prova
+2026-12-09 11:02:37,044 | INFO    | enersight.models.entrenament | Resum de la prova:
+               edificis  cv_rmse_mediana  nmbe_mediana  mape_mediana  pct_compleix_ashrae
+model                                                                                    
+xgboost              30            13.46         -2.40         10.32                80.00
+random_forest        30            15.60         -2.67         10.89                76.67
+ridge                30            17.23         -2.56         11.89                80.00
+baseline             30            20.59         -1.62         12.17                70.00
+prophet              10            21.26         -7.28         20.22                40.00
+2026-12-09 11:02:37,422 | INFO    | enersight.comu.emmagatzematge | Desada la taula predictions.parquet (450421 files)
+2026-12-09 11:02:37,427 | INFO    | enersight.pipeline | ■ Fi de l'etapa models (1585.2 s)
+2026-12-09 11:02:37,428 | INFO    | enersight.pipeline | ▶ Inici de l'etapa: alertes
+2026-12-09 11:02:37,567 | INFO    | enersight.comu.emmagatzematge | Desada la taula sigma.parquet (60 files)
+2026-12-09 11:02:37,919 | INFO    | enersight.comu.emmagatzematge | SQLite: 256 files a la taula 'alerts'
+2026-12-09 11:02:37,940 | INFO    | enersight.pipeline | ■ Fi de l'etapa alertes (0.5 s)
+2026-12-09 11:02:37,942 | INFO    | enersight.pipeline | Pipeline completat correctament

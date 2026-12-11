@@ -1,0 +1,6 @@
+model,edificis,cv_rmse_mediana,nmbe_mediana,mape_mediana,pct_compleix_ashrae
+xgboost,30,13.46,-2.4,10.32,80.0
+random_forest,30,15.6,-2.67,10.89,76.67
+ridge,30,17.23,-2.56,11.89,80.0
+baseline,30,20.59,-1.62,12.17,70.0
+prophet,10,21.26,-7.28,20.22,40.0

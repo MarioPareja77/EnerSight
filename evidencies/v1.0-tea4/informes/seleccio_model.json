@@ -1,0 +1,6 @@
+{
+  "model_seleccionat": "ridge",
+  "criteri": "mediana de CV(RMSE) de validació (desempat: IQR)",
+  "pct_edificis_compleixen_ashrae_prova": 80.0,
+  "objectiu_RNF01_assolit": true
+}

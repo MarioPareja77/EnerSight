@@ -1,0 +1,38 @@
+{
+  "data": "2026-12-10T17:43:34",
+  "segons_totals": 1588.08,
+  "etapes": [
+    {
+      "etapa": "ingesta",
+      "edificis": 30,
+      "files": 526320,
+      "pct_valids": 98.08,
+      "estat": "ok",
+      "segons": 5.26
+    },
+    {
+      "etapa": "variables",
+      "files": 526320,
+      "font_meteo": [
+        "bdg2_latitud_estimada",
+        "nasa_power"
+      ],
+      "estat": "ok",
+      "segons": 17.03
+    },
+    {
+      "etapa": "models",
+      "model_seleccionat": "ridge",
+      "prediccions": 450421,
+      "estat": "ok",
+      "segons": 1565.27
+    },
+    {
+      "etapa": "alertes",
+      "alertes": 256,
+      "critiques": 112,
+      "estat": "ok",
+      "segons": 0.51
+    }
+  ]
+}

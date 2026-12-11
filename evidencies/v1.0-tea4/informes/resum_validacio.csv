@@ -1,0 +1,6 @@
+model,mediana,iqr,edificis
+ridge,14.514,15.343,30
+xgboost,15.629,15.728,30
+random_forest,16.57,17.048,30
+prophet,17.35,12.998,10
+baseline,17.482,15.767,30
