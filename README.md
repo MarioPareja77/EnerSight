@@ -31,6 +31,12 @@ canvi d'ús.
 
 El detall fitxer a fitxer és a [`docs/AUTORIA.md`](docs/AUTORIA.md). Cada fitxer porta el responsable a la capçalera.
 
+### Ús d'eines d'intel·ligència artificial
+
+Durant el desenvolupament hem fet servir l'assistent Claude (Anthropic) només com a eina de suport: per resoldre dubtes, proposar fragments de codi i revisar la redacció d'alguna documentació. Per això apareix com a col·laborador del repositori (és l'autor de 2 commits i coautor d'alguns altres).
+
+El disseny del sistema (arquitectura, mòduls, contractes entre etapes, criteris de neteja, selecció de models i alertes), les decisions tècniques i la comprovació dels resultats són del grup DataMakers. Cada membre ha revisat, provat i integrat el codi del seu mòdul i n'assumeix l'autoria i la responsabilitat. Tot el codi, també el que es va fer amb l'ajuda de l'assistent, ha passat per les proves automàtiques, la integració contínua i la revisió creuada dels pull requests.
+
 ---
 
 ## Inici ràpid
